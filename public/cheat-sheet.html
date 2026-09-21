@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TimeWidget Reference Guide</title>
+    <script>
+      (() => {
+        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=CNCGVYOL';
+        const userAgent = navigator.userAgent;
+        const isDesktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) && /Windows|Macintosh|Linux|CrOS/i.test(userAgent);
+        const isGoogleChrome = navigator.userAgentData?.brands
+          ? navigator.userAgentData.brands.some(({ brand }) => brand === 'Google Chrome')
+          : /Chrome\/\d+/i.test(userAgent) && !/Edg\/|OPR\/|Opera|SamsungBrowser/i.test(userAgent);
+
+        if (!isDesktop || !isGoogleChrome) window.location.replace(incompatibleDeviceUrl);
+      })();
+    </script>
+    <link rel="stylesheet" href="/study-page.css">
+  </head>
+  <body>
+    <main class="study-container">
+      <div class="study-content cheat-sheet">
+        <h1>TimeWidget Reference Guide</h1>
+        <p class="lead">Use this guide at any time during the study. A <strong>TimeBox</strong> is the rectangular selection drawn over the chart.</p>
+
+        <section aria-labelledby="timebox-title">
+          <h2 id="timebox-title">Create and edit TimeBoxes</h2>
+          <div class="reference-grid">
+            <article><h3>Create</h3><p>Click and drag on an empty area of the chart to draw a new TimeBox.</p></article>
+            <article><h3>Select</h3><p>Click a TimeBox to select it. Hold <kbd>Shift</kbd> while clicking to select or deselect multiple TimeBoxes.</p></article>
+            <article><h3>Move</h3><p>Drag the inside of a selected TimeBox. When several TimeBoxes are selected, they move together.</p></article>
+            <article><h3>Resize</h3><p>Drag an edge or corner handle of a TimeBox to change its time or value range.</p></article>
+            <article><h3>Delete</h3><p>Select a TimeBox and press <kbd>R</kbd>, <kbd>Backspace</kbd>, or <kbd>Delete</kbd>.</p></article>
+            <article><h3>Edit precisely</h3><p>Use the <strong>Coordinates</strong> panel to type the start and end dates and value limits directly.</p></article>
+          </div>
+        </section>
+
+        <section aria-labelledby="keyboard-title">
+          <h2 id="keyboard-title">Keyboard shortcuts</h2>
+          <table class="cheat-table">
+            <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Move the selected TimeBox backward or forward in time.</td></tr>
+              <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Move the selected TimeBox to a higher or lower value range.</td></tr>
+              <tr><td><kbd>I</kbd></td><td>Invert the query for the active group.</td></tr>
+              <tr><td><kbd>+</kbd></td><td>Add a new group.</td></tr>
+              <tr><td><kbd>R</kbd>, <kbd>Backspace</kbd>, or <kbd>Delete</kbd></td><td>Remove the selected TimeBox.</td></tr>
+            </tbody>
+          </table>
+          <p class="hint">Click the chart first so it receives keyboard input.</p>
+        </section>
+
+        <section aria-labelledby="query-title">
+          <h2 id="query-title">Change query options</h2>
+          <p>Right-click a TimeBox to open its options menu.</p>
+          <div class="reference-grid">
+            <article><h3>Mode: Intersect</h3><p>Selects series that pass through any part of the TimeBox.</p></article>
+            <article><h3>Mode: Contains</h3><p>Selects series whose relevant values are contained within the TimeBox.</p></article>
+            <article><h3>Aggregation: And</h3><p>A series must satisfy every TimeBox in the group.</p></article>
+            <article><h3>Aggregation: Or</h3><p>A series can satisfy any TimeBox in the group.</p></article>
+            <article><h3>Negate</h3><p>Reverses the result of that TimeBox, selecting series that do not satisfy it.</p></article>
+          </div>
+        </section>
+
+        <section aria-labelledby="groups-title">
+          <h2 id="groups-title">Work with groups</h2>
+          <div class="reference-grid">
+            <article><h3>Choose the active group</h3><p>Click the group color swatch to make that group active for new TimeBoxes.</p></article>
+            <article><h3>Rename a group</h3><p>Edit its name in the Groups panel.</p></article>
+            <article><h3>Show or hide a group</h3><p>Use the checkbox next to its name to toggle its visibility.</p></article>
+            <article><h3>Add or duplicate</h3><p>Use <strong>Add Group</strong> for a blank group or <strong>Duplicate Group</strong> to copy an existing group.</p></article>
+            <article><h3>Remove a group</h3><p>Use the <strong>×</strong> button next to a removable group. Its TimeBoxes are removed with it.</p></article>
+          </div>
+        </section>
+
+        <section aria-labelledby="reading-title">
+          <h2 id="reading-title">Read the chart</h2>
+          <ul>
+            <li>The horizontal axis represents time; the vertical axis represents the measured value.</li>
+            <li>Each line represents one weather station.</li>
+            <li>Selections update the matching station series according to the active group and its TimeBoxes.</li>
+            <li>The colored marker beside a group identifies its TimeBoxes on the chart.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Explanatory Video · TimeWidget</title>
+    <script>
+      (() => {
+        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=CNCGVYOL';
+        const userAgent = navigator.userAgent;
+        const isDesktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) && /Windows|Macintosh|Linux|CrOS/i.test(userAgent);
+        const isGoogleChrome = navigator.userAgentData?.brands
+          ? navigator.userAgentData.brands.some(({ brand }) => brand === 'Google Chrome')
+          : /Chrome\/\d+/i.test(userAgent) && !/Edg\/|OPR\/|Opera|SamsungBrowser/i.test(userAgent);
+
+        if (!isDesktop || !isGoogleChrome) window.location.replace(incompatibleDeviceUrl);
+      })();
+    </script>
+    <link rel="stylesheet" href="/study-page.css">
+  </head>
+  <body>
+    <main class="study-container">
+      <div class="study-content">
+      <h1>Explanatory Video</h1>
+      <p>Watch the introductory video before starting the tasks. You may consult the reference guide throughout the experiment.</p>
+      <div class="video-frame">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/xvFZjo5PgG0?rel=0"
+          title="TimeWidget explanatory video"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+      <a class="study-action" href="/task-1.html" onclick="this.href = '/task-1.html' + window.location.search">Start task 1</a>
+      <a class="study-action study-action--secondary" href="/cheat-sheet.html" target="_blank" rel="noopener">Open reference guide</a>
+      </div>
+    </main>
+  </body>
+</html>

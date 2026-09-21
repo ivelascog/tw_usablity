@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Participant Instructions · TimeWidget</title>
+    <script>
+      (() => {
+        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=CNCGVYOL';
+        const userAgent = navigator.userAgent;
+        const isDesktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) && /Windows|Macintosh|Linux|CrOS/i.test(userAgent);
+        const isGoogleChrome = navigator.userAgentData?.brands
+          ? navigator.userAgentData.brands.some(({ brand }) => brand === 'Google Chrome')
+          : /Chrome\/\d+/i.test(userAgent) && !/Edg\/|OPR\/|Opera|SamsungBrowser/i.test(userAgent);
+
+        if (!isDesktop || !isGoogleChrome) window.location.replace(incompatibleDeviceUrl);
+      })();
+    </script>
+    <link rel="stylesheet" href="/study-page.css">
+  </head>
+  <body>
+    <main class="study-container">
+      <div class="study-content">
+      <section id="participant-instructions" aria-labelledby="instructions-title">
+        <h1 id="instructions-title">Participant Instructions</h1>
+        <p>Thank you for taking part in this study.</p>
+        <p>The goal of this evaluation is to assess how easily new users can learn and use <strong>TimeWidget</strong> to explore temporal data through direct manipulation.</p>
+        <p>This is <strong>not a test of your abilities</strong>. Instead, we are evaluating the usability and learnability of the tool itself.</p>
+
+        <h2>Before Starting</h2>
+        <p>You will be provided with:</p>
+        <ol>
+          <li>A short introductory video (approximately 5 minutes) explaining the main features of TimeWidget.</li>
+          <li>A one-page reference guide (&quot;cheat sheet&quot;) summarizing the most important concepts and interactions.</li>
+        </ol>
+        <p>You may consult the reference guide at any time during the experiment.</p>
+        <p>Once you start the tasks, please try to complete them independently. If you become stuck, you may request assistance from the researcher.</p>
+
+        <h2>After Each Task</h2>
+        <p>For each task, please record:</p>
+        <ul>
+          <li>Your answer.</li>
+          <li>The difficulty of the task you performed.</li>
+          <li>Whether you believe your answer is correct.</li>
+          <li>How confident you are in your answer.</li>
+        </ul>
+
+        <h3>Confidence scale</h3>
+        <table class="confidence-table">
+          <thead><tr><th scope="col">Value</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Not confident at all</td></tr>
+            <tr><td>2</td><td>Slightly confident</td></tr>
+            <tr><td>3</td><td>Moderately confident</td></tr>
+            <tr><td>4</td><td>Confident</td></tr>
+            <tr><td>5</td><td>Completely confident</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <nav id="task-links" aria-label="Study tasks">
+        <a id="continue-task" class="study-action" href="/introduction.html" onclick="this.href = '/introduction.html' + window.location.search">Watch the explanatory video</a>
+      </nav>
+      </div>
+    </main>
+  </body>
+</html>
