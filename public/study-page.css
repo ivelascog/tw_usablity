@@ -5,6 +5,7 @@
   background: #edf3fa;
   --study-container-width: 880px;
   --study-content-width: 100%;
+  --reference-guide-width: clamp(25rem, 36vw, 32rem);
 }
 
 body {
@@ -22,6 +23,13 @@ body {
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 14px 36px #17203318;
+}
+
+body.reference-guide-open .study-container {
+  box-sizing: border-box;
+  width: min(var(--study-container-width), calc(100vw - var(--reference-guide-width) - 6rem));
+  margin-right: calc(var(--reference-guide-width) + 1.5rem);
+  margin-left: auto;
 }
 
 .study-content {
@@ -121,6 +129,14 @@ body {
   transform: translateY(-1px);
 }
 
+.study-action[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
+
 .study-action:focus-visible {
   outline: 3px solid #1769aa66;
   outline-offset: 3px;
@@ -137,6 +153,70 @@ body {
 .study-action--secondary:hover {
   color: #105b95;
   background: #edf6fd;
+}
+
+.reference-guide {
+  position: fixed;
+  z-index: 100;
+  top: 1rem;
+  right: 1rem;
+  margin: 0;
+  border: 1px solid #cfddeb;
+  border-radius: 10px;
+  color: #34445a;
+  background: #f8fafd;
+  box-shadow: 0 8px 24px #17203329;
+}
+
+.reference-guide:not([open]) summary {
+  border-radius: 9px;
+  color: #fff;
+  background: #1769aa;
+}
+
+.reference-guide:not([open]) summary:hover {
+  background: #105a94;
+}
+
+.reference-guide[open] {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--reference-guide-width);
+  overflow: hidden;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: -18px 0 44px #1720332e;
+}
+
+.reference-guide summary {
+  padding: 0.75rem 1rem;
+  color: #1769aa;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.reference-guide summary:focus-visible {
+  outline: 3px solid #1769aa47;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.reference-guide[open] summary {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  border-bottom: 1px solid #d8e3ef;
+  background: #eef6fc;
+}
+
+.reference-guide-content {
+  height: calc(100vh - 3.15rem);
+  padding: 0.5rem 1.25rem 2rem;
+  overflow-y: auto;
+  scrollbar-color: #a9b8ca #edf2f7;
 }
 
 .video-frame {

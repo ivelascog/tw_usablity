@@ -12,7 +12,10 @@ const fastify = Fastify({
 fastify.register(databasePlugin)
 fastify.register(routes)
 
-fastify.listen({ port: 3000 }, function (err, address) {
+const port = Number(process.env.PORT ?? 3000)
+const host = process.env.HOST ?? '0.0.0.0'
+
+fastify.listen({ port, host }, function (err, address) {
     if (err) {
         fastify.log.error(err)
         process.exit(1)

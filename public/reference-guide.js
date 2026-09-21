@@ -1,0 +1,25 @@
+(() => {
+  const referenceGuide = document.querySelector('[data-reference-guide]');
+  if (!referenceGuide) return;
+
+  let loaded = false;
+  referenceGuide.addEventListener('toggle', async () => {
+    document.body.classList.toggle('reference-guide-open', referenceGuide.open);
+    if (!referenceGuide.open || loaded) return;
+
+    const content = referenceGuide.querySelector('.reference-guide-content');
+    content.textContent = 'Loading reference guide…';
+    try {
+      const response = await fetch('/cheat-sheet.html');
+      if (!response.ok) throw new Error('Unable to load the reference guide.');
+      const parsedDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const guide = parsedDocument.querySelector('.cheat-sheet');
+      if (!guide) throw new Error('Unable to load the reference guide.');
+      guide.querySelector('h1')?.remove();
+      content.replaceChildren(...guide.childNodes);
+      loaded = true;
+    } catch (error) {
+      content.textContent = error.message;
+    }
+  });
+})();

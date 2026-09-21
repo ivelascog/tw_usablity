@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Explanatory Video · TimeWidget</title>
     <script>
       (() => {
@@ -25,14 +26,48 @@
       <p>Watch the introductory video before starting the tasks. You may consult the reference guide throughout the experiment.</p>
       <div class="video-frame">
         <iframe
-          src="https://www.youtube-nocookie.com/embed/xvFZjo5PgG0?rel=0"
+          id="introduction-video"
+          src="https://www.youtube-nocookie.com/embed/xvFZjo5PgG0?rel=0&amp;enablejsapi=1"
           title="TimeWidget explanatory video"
+          referrerpolicy="strict-origin-when-cross-origin"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowfullscreen></iframe>
       </div>
-      <a class="study-action" href="/task-1.html" onclick="this.href = '/task-1.html' + window.location.search">Start task 1</a>
-      <a class="study-action study-action--secondary" href="/cheat-sheet.html" target="_blank" rel="noopener">Open reference guide</a>
+      <a class="study-action" id="start-task" data-href="/task-1.html" aria-disabled="true">Start task 1</a>
+      <details class="reference-guide" data-reference-guide>
+        <summary>Reference guide</summary>
+        <div class="reference-guide-content cheat-sheet" aria-live="polite">Open the guide to load its contents.</div>
+      </details>
       </div>
     </main>
+    <script src="/reference-guide.js"></script>
+    <script>
+      (() => {
+        const startTask = document.getElementById('start-task');
+        const video = document.getElementById('introduction-video');
+        const videoUrl = new URL(video.src);
+        videoUrl.searchParams.set('origin', window.location.origin);
+        video.src = videoUrl;
+        startTask.addEventListener('click', event => {
+          if (startTask.getAttribute('aria-disabled') === 'true') event.preventDefault();
+        });
+
+        window.onYouTubeIframeAPIReady = () => {
+          new YT.Player('introduction-video', {
+            events: {
+              onStateChange(event) {
+                if (event.data !== YT.PlayerState.ENDED) return;
+                startTask.href = `${startTask.dataset.href}${window.location.search}`;
+                startTask.setAttribute('aria-disabled', 'false');
+              }
+            }
+          });
+        };
+
+        const api = document.createElement('script');
+        api.src = 'https://www.youtube.com/iframe_api';
+        document.head.append(api);
+      })();
+    </script>
   </body>
 </html>

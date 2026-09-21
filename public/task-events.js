@@ -227,39 +227,55 @@
   };
 
   window.bindTaskCompletion = function bindTaskCompletion({
+    responseForm,
     finishButton,
     getWidget,
+    getTaskResponse,
     selectionSummary,
     recordInteraction,
     interactionHistory,
     taskNumber,
     isLastTask,
+    isDebugMode,
     elapsedMs,
     post,
     setDescription
   }) {
     let finished = false;
 
-    finishButton.addEventListener('click', async () => {
+    responseForm.addEventListener('submit', async event => {
+      event.preventDefault();
       if (finished || !getWidget()) return;
+      if (!responseForm.reportValidity()) return;
+      const taskResponse = getTaskResponse();
+      if (!taskResponse) return;
       finishButton.disabled = true;
       try {
         const finalResult = selectionSummary();
-        recordInteraction('task_completed', { completionSeconds: Math.round(elapsedMs() / 1000) });
+        recordInteraction('task_completed', {
+          completionSeconds: Math.round(elapsedMs() / 1000),
+          taskResponse
+        });
         await post(`/study-tasks/${taskNumber}/interactions/batch`, { interactions: interactionHistory });
         const saved = await post(`/study-tasks/${taskNumber}/complete`, {
           completionSeconds: Math.round(elapsedMs() / 1000),
-          finalResult
+          finalResult,
+          taskResponse
         });
         if (!saved) throw new Error('Unable to save the task.');
         finished = true;
+        if (isDebugMode() && isLastTask) {
+          setDescription('Task completed and saved in debug mode. Use the task navigation to continue.');
+          finishButton.textContent = 'Task saved';
+          return;
+        }
         setDescription(isLastTask
           ? 'Task completed. Your final result and completion time have been saved.'
           : 'Task completed. Your final result and completion time have been saved. Moving to the next task…');
         finishButton.textContent = 'Task saved';
         const nextUrl = isLastTask
           ? prolificCompletionUrl
-          : `/task-${taskNumber + 1}.html`;
+          : `/task-${taskNumber + 1}.html${window.location.search}`;
         setTimeout(() => window.location.replace(nextUrl), 800);
       } catch (error) {
         console.error(error);

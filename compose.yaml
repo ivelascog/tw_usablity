@@ -1,0 +1,43 @@
+services:
+  app:
+    build:
+      context: .
+    image: tw-usability:latest
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      MYSQL_HOST: database
+      MYSQL_PORT: 3306
+      MYSQL_USER: "${MYSQL_USER:-tw_user}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-tw_password}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-task_manager}"
+      MYSQL_CONNECTION_LIMIT: "${MYSQL_CONNECTION_LIMIT:-10}"
+      RESET_DATABASE_ON_START: "${RESET_DATABASE_ON_START:-true}"
+      STUDY_DEBUG_MODE: "${STUDY_DEBUG_MODE:-false}"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-root_password}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-task_manager}"
+      MYSQL_USER: "${MYSQL_USER:-tw_user}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-tw_password}"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  mysql_data:
