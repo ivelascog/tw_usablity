@@ -29,7 +29,7 @@ const schema = `
         started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         completed_at DATETIME NULL,
         completion_seconds INT UNSIGNED NULL,
-        response TEXT NULL,
+        response INT UNSIGNED NULL,
         confidence TINYINT UNSIGNED NULL,
         difficulty TINYINT UNSIGNED NULL,
         believes_correct BOOLEAN NULL,

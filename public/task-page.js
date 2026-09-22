@@ -67,7 +67,7 @@
       <p class="response-intro">Please complete every field before finishing the task.</p>
       <label class="answer-field" for="task-answer">
         <span>Your answer</span>
-        <textarea id="task-answer" name="answer" rows="3" maxlength="5000" required></textarea>
+        <input id="task-answer" name="answer" type="number" min="0" max="4294967295" step="1" inputmode="numeric" required>
       </label>
       <fieldset>
         <legend>Task difficulty</legend>
@@ -105,79 +105,12 @@
   const answerInput = responseForm.elements.answer;
   answerInput.addEventListener('input', () => answerInput.setCustomValidity(''));
 
-  const selectedStationsPanel = document.createElement('section');
-  selectedStationsPanel.id = 'selected-stations';
-  selectedStationsPanel.setAttribute('aria-labelledby', 'selected-stations-title');
-  selectedStationsPanel.innerHTML = `
-    <div class="selected-stations-heading">
-      <h2 id="selected-stations-title">Selected stations by TimeGroup</h2>
-      <span class="selected-stations-total">0 stations</span>
-    </div>
-    <p class="selected-stations-empty">Create a TimeBox to see the selected stations.</p>
-    <div class="selected-stations-groups"></div>`;
-  document.getElementById('time-widget').after(selectedStationsPanel);
-
-  function stationLabel(stationId, records) {
-    const stationName = records?.find(record => String(record.StationName ?? '').trim())?.StationName?.trim();
-    return stationName ? `${stationName} (${stationId})` : String(stationId);
-  }
-
-  function updateSelectedStations() {
-    const value = widget?.value;
-    const groups = value?.legacyValue instanceof Map ? [...value.legacyValue.entries()] : [];
-    const groupsContainer = selectedStationsPanel.querySelector('.selected-stations-groups');
-    const emptyMessage = selectedStationsPanel.querySelector('.selected-stations-empty');
-    const totalElement = selectedStationsPanel.querySelector('.selected-stations-total');
-    const uniqueStationIds = new Set(groups.flatMap(([, stations]) => [...stations.keys()].map(String)));
-    const total = uniqueStationIds.size;
-
-    totalElement.textContent = `${total.toLocaleString('en-US')} unique ${total === 1 ? 'station' : 'stations'}`;
-    emptyMessage.hidden = groups.length > 0;
-    groupsContainer.replaceChildren(...groups.map(([groupName, stations]) => {
-      const group = document.createElement('article');
-      group.className = 'selected-stations-group';
-      const groupColor = typeof value.getColor === 'function' ? value.getColor(groupName) : '#6b7280';
-      group.style.setProperty('--time-group-color', groupColor);
-
-      const heading = document.createElement('h3');
-      const colorMarker = document.createElement('span');
-      colorMarker.className = 'time-group-color';
-      colorMarker.setAttribute('aria-hidden', 'true');
-      const name = document.createElement('span');
-      name.textContent = groupName;
-      const count = document.createElement('span');
-      count.className = 'selected-stations-count';
-      count.textContent = `${stations.size}`;
-      heading.append(colorMarker, name, count);
-
-      const stationList = document.createElement('ul');
-      stationList.className = 'selected-stations-list';
-      if (stations.size === 0) {
-        const item = document.createElement('li');
-        item.className = 'selected-stations-none';
-        item.textContent = 'No selected stations';
-        stationList.append(item);
-      } else {
-        const sortedStations = [...stations.entries()]
-          .map(([stationId, records]) => ({ stationId, label: stationLabel(stationId, records) }))
-          .sort((left, right) => left.label.localeCompare(right.label, 'en', { numeric: true }));
-        stationList.append(...sortedStations.map(({ label }) => {
-          const item = document.createElement('li');
-          item.textContent = label;
-          return item;
-        }));
-      }
-
-      group.append(heading, stationList);
-      return group;
-    }));
-  }
-
   function taskResponse() {
     const values = new FormData(responseForm);
-    const answer = String(values.get('answer') ?? '').trim();
-    if (!answer) {
-      answerInput.setCustomValidity('Please enter your answer.');
+    const rawAnswer = String(values.get('answer') ?? '').trim();
+    const answer = Number(rawAnswer);
+    if (!rawAnswer || !Number.isInteger(answer) || answer < 0 || answer > 4294967295) {
+      answerInput.setCustomValidity('Please enter a whole number between 0 and 4,294,967,295.');
       answerInput.reportValidity();
       return null;
     }
@@ -337,7 +270,12 @@
   }
 
   function recordInteraction(interactionType, payload) {
-    interactionHistory.push({ interactionType, elapsedMs: elapsedMs(), payload: payload ?? null, widgetState: widgetState() });
+    interactionHistory.push({
+      interactionType,
+      elapsedMs: elapsedMs(),
+      payload: payload ?? null,
+      widgetState: widgetState()
+    });
   }
 
   async function showWeather() {
@@ -392,12 +330,9 @@
     const controlsHeight = Math.ceil(measurementWidget.querySelector('#control')?.getBoundingClientRect().height || 470);
     widgetTarget.replaceChildren();
     widget = createWidget(controlsHeight, predefinedGroupOptions);
-    widget.addEventListener('input', updateSelectedStations);
-    updateSelectedStations();
     trackTimeWidgetInteractions(widgetTarget, {
       getWidget: () => widget,
-      recordInteraction,
-      getWidgetState: widgetState
+      recordInteraction
     });
     recordInteraction('task_started', { taskNumber });
   }

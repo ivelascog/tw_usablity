@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 
 const STUDY_DEBUG_MODE = process.env.STUDY_DEBUG_MODE === 'true'
+const MAX_TASK_ANSWER = 4294967295
 
 function isTrackingValue(value) {
     return typeof value === 'string' && value.trim().length > 0 && value.length <= 191 && !value.includes('{{') && !value.includes('}}')
@@ -37,7 +38,7 @@ async function sendAsset(reply, file, type) {
 }
 
 function isValidTaskResponse(response) {
-    return typeof response?.answer === 'string' && response.answer.trim().length > 0 && response.answer.length <= 5000 &&
+    return Number.isInteger(response?.answer) && response.answer >= 0 && response.answer <= MAX_TASK_ANSWER &&
         Number.isInteger(response.difficulty) && response.difficulty >= 1 && response.difficulty <= 5 &&
         typeof response.believesCorrect === 'boolean' &&
         Number.isInteger(response.confidence) && response.confidence >= 1 && response.confidence <= 5
@@ -130,7 +131,7 @@ async function routes(fastify) {
         await completeTaskAttempt(fastify.mysql, participant, {
             taskNumber,
             completionSeconds,
-            response: taskResponse.answer.trim(),
+            response: taskResponse.answer,
             confidence: taskResponse.confidence,
             difficulty: taskResponse.difficulty,
             believesCorrect: taskResponse.believesCorrect,

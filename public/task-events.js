@@ -7,11 +7,7 @@
       : JSON.parse(JSON.stringify(coordinates));
   }
 
-  window.trackTimeWidgetInteractions = function trackTimeWidgetInteractions(widgetContainer, { getWidget, recordInteraction, getWidgetState }) {
-    function groupNameFromControl(control) {
-      return control?.querySelector('#groupName')?.value ?? null;
-    }
-
+  window.trackTimeWidgetInteractions = function trackTimeWidgetInteractions(widgetContainer, { getWidget, recordInteraction }) {
     function coordinateVariableName(input) {
       const inputs = [...input.closest('#brushesCoordinates').querySelectorAll('input')];
       return ['x0', 'x1', 'y0', 'y1'][inputs.indexOf(input)] ?? null;
@@ -29,6 +25,13 @@
         aggregation: brush?.aggregation ?? null,
         negate: Boolean(brush?.negate),
         isSelected: Boolean(brush?.isSelected)
+      };
+    }
+
+    function timeBoxReference(timeBox) {
+      return {
+        timeBoxId: timeBox?.timeBoxId ?? null,
+        groupId: timeBox?.groupId ?? null
       };
     }
 
@@ -63,13 +66,15 @@
 
     function brushGroupDetails(control) {
       const [groupId, group] = control?.__data__ ?? [];
-      return { groupId: groupId ?? null, name: group?.name ?? groupNameFromControl(control) };
+      return {
+        groupId: groupId ?? null,
+        name: group?.name ?? control?.querySelector('#groupName')?.value ?? null
+      };
     }
 
     let resizeInProgress = null;
     let moveInProgress = null;
     let creationInProgress = null;
-    let selectedTimeBox = null;
     let selectedTimeBoxElement = null;
 
     widgetContainer.addEventListener('mousedown', event => {
@@ -91,19 +96,18 @@
         return;
       }
       moveInProgress = { timeBox, beforeCoordinates: copyCoordinates(selectedDetails.coordinates) };
-      selectedTimeBox = selectedDetails;
       selectedTimeBoxElement = timeBox;
       if (event.shiftKey) {
         setTimeout(() => {
           const changedTimeBox = timeBoxDetails(timeBox);
           recordInteraction('timebox_multi_selected', {
-            timeBox: changedTimeBox,
-            isSelected: changedTimeBox.isSelected,
-            selectedTimeBoxes: getWidgetState().selectedTimeBoxes
+            timeBox: timeBoxReference(changedTimeBox)
           });
         }, 0);
       } else {
-        setTimeout(() => recordInteraction('timebox_selected', selectedDetails), 0);
+        setTimeout(() => recordInteraction('timebox_selected', {
+          timeBox: timeBoxReference(selectedDetails)
+        }), 0);
       }
     }, true);
 
@@ -111,7 +115,6 @@
       const timeBox = event.target.closest?.('.brush');
       if (!timeBox) return;
       selectedTimeBoxElement = timeBox;
-      selectedTimeBox = timeBoxDetails(timeBox);
     }, true);
 
     // D3 escucha mouseup en window y detiene su propagación. Este listener se
@@ -129,14 +132,27 @@
           const afterDetails = timeBoxDetails(timeBox);
           const afterCoordinates = copyCoordinates(afterDetails.coordinates);
           if (JSON.stringify(beforeCoordinates) === JSON.stringify(afterCoordinates)) return;
-          recordInteraction('timebox_resized', { ...afterDetails, handle, beforeCoordinates, afterCoordinates });
+          recordInteraction('timebox_resized', {
+            timeBox: {
+              timeBoxId: afterDetails.timeBoxId,
+              groupId: afterDetails.groupId
+            },
+            handle,
+            coordinates: {
+              before: beforeCoordinates,
+              after: afterCoordinates
+            }
+          });
         }, 0);
         return;
       }
       if (creation) {
         setTimeout(() => {
           const createdTimeBox = timeBoxDetails(creation.timeBox);
-          if (createdTimeBox.coordinates) recordInteraction('timebox_created', createdTimeBox);
+          if (createdTimeBox.coordinates) recordInteraction('timebox_created', {
+            timeBox: timeBoxReference(createdTimeBox),
+            coordinates: copyCoordinates(createdTimeBox.coordinates)
+          });
         }, 0);
         return;
       }
@@ -146,9 +162,11 @@
         const afterCoordinates = copyCoordinates(afterDetails.coordinates);
         if (JSON.stringify(move.beforeCoordinates) === JSON.stringify(afterCoordinates)) return;
         recordInteraction('timebox_moved', {
-          ...afterDetails,
-          beforeCoordinates: move.beforeCoordinates,
-          afterCoordinates
+          timeBox: timeBoxReference(afterDetails),
+          coordinates: {
+            before: move.beforeCoordinates,
+            after: afterCoordinates
+          }
         });
       }, 0);
     }, true);
@@ -156,15 +174,19 @@
     document.addEventListener('keydown', event => {
       if (!widgetContainer.contains(event.target)) return;
       if (event.key === 'i') {
-        setTimeout(() => recordInteraction('timebox_inverted', {
-          selectedTimeBoxes: getWidgetState().selectedTimeBoxes
-        }), 0);
+        const timeBoxes = timeBoxCoordinatesSnapshot()
+          .filter(timeBox => timeBox.isSelected)
+          .map(timeBox => ({
+            timeBox: timeBoxReference(timeBox),
+            coordinates: timeBox.coordinates
+          }));
+        setTimeout(() => recordInteraction('timebox_inverted', { timeBoxes }), 0);
         return;
       }
       if (['r', 'Backspace', 'Delete'].includes(event.key)) {
         const before = timeBoxCoordinatesSnapshot();
         setTimeout(() => removedTimeBoxes(before).forEach(timeBox => {
-          recordInteraction('timebox_removed', { timeBox });
+          recordInteraction('timebox_removed', { timeBox: timeBoxReference(timeBox) });
         }), 0);
         return;
       }
@@ -175,10 +197,13 @@
         const timeBoxes = changedTimeBoxes(before);
         recordInteraction('timebox_arrows_changed', {
           key,
-          timeBox: selectedTimeBox,
-          groupId: selectedTimeBox?.groupId ?? null,
-          groupName: selectedTimeBox?.groupName ?? null,
-          timeBoxes
+          timeBoxes: timeBoxes.map(timeBox => ({
+            timeBox: timeBoxReference(timeBox),
+            coordinates: {
+              before: timeBox.beforeCoordinates,
+              after: timeBox.afterCoordinates
+            }
+          }))
         });
       }, 0);
     }, true);
@@ -192,10 +217,13 @@
         setTimeout(() => recordInteraction('brush_group_added', { duplicated: true }), 0);
       } else if (target.closest?.('#btnRemoveBrushGroup')) {
         const brushGroup = brushGroupDetails(control);
-        setTimeout(() => recordInteraction('brush_group_removed', brushGroup), 0);
+        setTimeout(() => recordInteraction('brush_group_removed', {
+          groupId: brushGroup.groupId,
+          name: brushGroup.name
+        }), 0);
       } else if (target.closest?.('#groupColor')) {
-        const name = groupNameFromControl(control);
-        setTimeout(() => recordInteraction('active_brush_group_changed', { name }), 0);
+        const brushGroup = brushGroupDetails(control);
+        setTimeout(() => recordInteraction('active_brush_group_changed', { group: brushGroup }), 0);
       }
     }, true);
 
@@ -207,21 +235,29 @@
       const target = event.target;
       if (target.matches?.('#groupName')) {
         const previousName = target.dataset.previousName ?? null;
-        setTimeout(() => recordInteraction('brush_group_renamed', { previousName, name: target.value }), 0);
+        const { groupId } = brushGroupDetails(target.closest('.brushControl'));
+        setTimeout(() => recordInteraction('brush_group_renamed', {
+          groupId,
+          previousName,
+          name: target.value
+        }), 0);
       }
       if (target.matches?.('.__ts_contextMenu input[name="mode"], .__ts_contextMenu input[name="aggregation"], .__ts_contextMenu #__ts_c_not')) {
         const option = target.id === '__ts_c_not' ? 'negate' : target.name;
         setTimeout(() => {
           const timeBox = timeBoxDetails(selectedTimeBoxElement);
-          recordInteraction('timebox_option_changed', { timeBox, option, value: timeBox[option] });
+          recordInteraction('timebox_option_changed', { timeBox: timeBoxReference(timeBox), option });
         }, 0);
       }
       if (target.closest?.('#brushesCoordinates')) {
-        setTimeout(() => recordInteraction('timebox_coordinates_changed', {
-          variableName: coordinateVariableName(target),
-          fieldType: target.type,
-          value: target.value
-        }), 0);
+        setTimeout(() => {
+          const timeBox = timeBoxDetails(selectedTimeBoxElement);
+          recordInteraction('timebox_coordinates_changed', {
+            timeBox: timeBoxReference(timeBox),
+            variableName: coordinateVariableName(target),
+            value: target.value
+          });
+        }, 0);
       }
     }, true);
   };
@@ -252,10 +288,7 @@
       finishButton.disabled = true;
       try {
         const finalResult = selectionSummary();
-        recordInteraction('task_completed', {
-          completionSeconds: Math.round(elapsedMs() / 1000),
-          taskResponse
-        });
+        recordInteraction('task_completed', { taskNumber });
         await post(`/study-tasks/${taskNumber}/interactions/batch`, { interactions: interactionHistory });
         const saved = await post(`/study-tasks/${taskNumber}/complete`, {
           completionSeconds: Math.round(elapsedMs() / 1000),

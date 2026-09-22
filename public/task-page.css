@@ -357,119 +357,46 @@ h1 {
   all: revert;
 }
 
-#selected-stations {
-  margin-top: 1.25rem;
-  padding: 1rem;
-  border: 1px solid #dfe7f1;
-  border-radius: 12px;
-  background: #f8fafd;
-}
-
-.selected-stations-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.selected-stations-heading h2 {
-  margin: 0;
-  color: #111a2c;
-  font-size: 1.15rem;
-}
-
-.selected-stations-total,
-.selected-stations-count {
-  border-radius: 999px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.selected-stations-total {
-  padding: 0.25rem 0.65rem;
-  color: #42526a;
-  background: #e7edf5;
-  font-size: 0.8rem;
-}
-
-.selected-stations-empty {
-  margin: 0.75rem 0 0;
-  color: #66758a;
-}
-
-.selected-stations-groups {
-  display: grid;
-  gap: 0.85rem;
-  margin-top: 0.85rem;
-}
-
-.selected-stations-groups:empty {
+/* El reset anterior no debe convertir los botones de confirmación del
+   tooltip en botones nativos grandes y siempre visibles. */
+#time-widget .__ts_tooltip div > button {
+  all: unset;
+  box-sizing: border-box;
   display: none;
-}
-
-.selected-stations-group {
-  padding: 0.8rem 0.9rem;
-  border: 1px solid #dce5ef;
-  border-left: 5px solid var(--time-group-color);
-  border-radius: 8px;
-  background: #fff;
-}
-
-.selected-stations-group h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 0;
-  color: #172033;
-  font-size: 0.95rem;
-}
-
-.time-group-color {
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 1.55rem;
+  height: 1.55rem;
   flex: 0 0 auto;
-  border: 1px solid rgb(23 32 51 / 20%);
-  border-radius: 3px;
-  background: var(--time-group-color);
+  margin-left: 0.2rem;
+  border: 1px solid #79aa8f;
+  border-radius: 5px;
+  color: #145c37;
+  background: #eef9f2;
+  box-shadow: 0 1px 3px rgb(23 32 51 / 18%);
+  font: 700 0.78rem/1 system-ui, sans-serif;
+  cursor: pointer;
+  place-items: center;
 }
 
-.selected-stations-count {
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding: 0.1rem 0.5rem;
-  color: #33445d;
-  background: #edf2f7;
-  font-size: 0.75rem;
+#time-widget .__ts_tooltip div:hover > button,
+#time-widget .__ts_tooltip div:focus-within > button {
+  display: inline-grid;
 }
 
-.selected-stations-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 0.45rem;
-  max-height: 10rem;
-  margin: 0.7rem 0 0;
-  padding: 0 0.35rem 0.35rem 0;
-  overflow-y: auto;
-  list-style: none;
-  scrollbar-color: color-mix(in srgb, var(--time-group-color) 55%, #8795a8) #edf2f7;
-  scrollbar-width: thin;
+#time-widget .__ts_tooltip div > button:hover {
+  border-color: #3f8760;
+  background: #dcf3e5;
+  box-shadow: 0 2px 5px rgb(23 32 51 / 22%);
 }
 
-.selected-stations-list li {
-  padding: 0.3rem 0.55rem;
-  border: 1px solid color-mix(in srgb, var(--time-group-color) 45%, #d8e1ec);
-  border-radius: 6px;
-  color: #26364d;
-  background: color-mix(in srgb, var(--time-group-color) 10%, white);
-  font-size: 0.8rem;
+#time-widget .__ts_tooltip div > button:focus-visible {
+  outline: 2px solid #1769aa;
+  outline-offset: 2px;
 }
 
-.selected-stations-list .selected-stations-none {
-  border-style: dashed;
-  color: #66758a;
-  background: #f8fafd;
-  font-style: italic;
+#time-widget .__ts_tooltip div > button:active {
+  background: #ccebd8;
+  box-shadow: none;
+  transform: translateY(1px);
 }
 
 #task-response-form {
@@ -499,11 +426,9 @@ h1 {
   font-weight: 700;
 }
 
-.answer-field textarea {
+.answer-field input {
   width: 100%;
-  min-height: 6rem;
   padding: 0.7rem 0.8rem;
-  resize: vertical;
   border: 1px solid #a9b8ca;
   border-radius: 8px;
   color: #172033;
@@ -512,7 +437,7 @@ h1 {
   font-weight: 400;
 }
 
-.answer-field textarea:focus-visible {
+.answer-field input:focus-visible {
   border-color: #1769aa;
   outline: 3px solid rgb(23 105 170 / 20%);
   outline-offset: 1px;
