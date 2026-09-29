@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 
 const STUDY_DEBUG_MODE = process.env.STUDY_DEBUG_MODE === 'true'
+const TIME_WIDGET_SCRIPT_URL = process.env.TIME_WIDGET_SCRIPT_URL || 'https://cdn.jsdelivr.net/npm/time-widget@0.0.32/dist/TimeWidget.min.js'
 const MAX_TASK_ANSWER = 4294967295
 
 function isTrackingValue(value) {
@@ -56,6 +57,7 @@ async function routes(fastify) {
         reply.header('Cache-Control', 'no-store')
         return { debugMode: STUDY_DEBUG_MODE }
     })
+    fastify.get('/time-widget.js', async (_request, reply) => reply.redirect(TIME_WIDGET_SCRIPT_URL))
     fastify.get('/task-:taskNumber.html', async (request, reply) => {
         const taskNumber = taskNumberOrNull(request.params.taskNumber)
         if (!taskNumber) return reply.code(404).send({ error: 'Task not found' })

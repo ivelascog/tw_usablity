@@ -321,6 +321,7 @@
       xLabel: 'Date', yLabel: 'Mean temperature (°C)',
       xDomain: [visibleStart, lastVisibleDate],
       xTicks,
+      snapX: { months: 1 }, snapY: 1,
       width: 620, height,
       margin: { left: 50, top: 30, bottom: 90, right: 50 },
       showGrid: true, showGroupMedian: false, hasDetails: false,

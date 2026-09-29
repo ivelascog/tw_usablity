@@ -38,6 +38,10 @@ docker compose down --volumes
 
 El puerto público se puede cambiar con `APP_PORT`. Las variables disponibles están documentadas en `.env.docker.example`.
 
+La versión de TimeWidget se configura una sola vez mediante `TIME_WIDGET_SCRIPT_URL`.
+Si la variable queda vacía, la aplicación usa la URL predeterminada definida en
+`src/routes.js`.
+
 ## Distribuir solo la imagen
 
 Construye la imagen:

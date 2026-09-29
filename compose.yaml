@@ -18,6 +18,7 @@ services:
       MYSQL_CONNECTION_LIMIT: "${MYSQL_CONNECTION_LIMIT:-10}"
       RESET_DATABASE_ON_START: "${RESET_DATABASE_ON_START:-true}"
       STUDY_DEBUG_MODE: "${STUDY_DEBUG_MODE:-false}"
+      TIME_WIDGET_SCRIPT_URL: "${TIME_WIDGET_SCRIPT_URL:-}"
     depends_on:
       database:
         condition: service_healthy
