@@ -52,13 +52,29 @@
           if (startTask.getAttribute('aria-disabled') === 'true') event.preventDefault();
         });
 
+        function enableStartTask() {
+          startTask.href = `${startTask.dataset.href}${window.location.search}`;
+          startTask.setAttribute('aria-disabled', 'false');
+        }
+
+        fetch('/study-config', { cache: 'no-store' })
+          .then(response => {
+            if (!response.ok) throw new Error('Unable to load study configuration');
+            return response.json();
+          })
+          .then(config => {
+            if (config.debugMode !== true) return;
+            startTask.textContent = 'Skip video and start task 1';
+            enableStartTask();
+          })
+          .catch(error => console.error(error));
+
         window.onYouTubeIframeAPIReady = () => {
           new YT.Player('introduction-video', {
             events: {
               onStateChange(event) {
                 if (event.data !== YT.PlayerState.ENDED) return;
-                startTask.href = `${startTask.dataset.href}${window.location.search}`;
-                startTask.setAttribute('aria-disabled', 'false');
+                enableStartTask();
               }
             }
           });

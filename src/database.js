@@ -29,7 +29,8 @@ const schema = `
         started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         completed_at DATETIME NULL,
         completion_seconds INT UNSIGNED NULL,
-        response INT UNSIGNED NULL,
+        response JSON NULL,
+        comments TEXT NULL,
         confidence TINYINT UNSIGNED NULL,
         difficulty TINYINT UNSIGNED NULL,
         believes_correct BOOLEAN NULL,
@@ -50,6 +51,40 @@ const schema = `
         INDEX idx_study_task_interactions_attempt (task_attempt_id, id)
     );
 `
+
+const questionnaireSchema = `CREATE TABLE IF NOT EXISTS study_final_questionnaires (
+    participant_token CHAR(36) PRIMARY KEY,
+    understood_purpose TINYINT UNSIGNED NOT NULL,
+    understood_semantics TINYINT UNSIGNED NOT NULL,
+    understood_aggregation TINYINT UNSIGNED NOT NULL,
+    understood_groups TINYINT UNSIGNED NOT NULL,
+    pattern_reuse TINYINT UNSIGNED NOT NULL,
+    easy_to_learn TINYINT UNSIGNED NOT NULL,
+    without_assistance TINYINT UNSIGNED NOT NULL,
+    confident_other_dataset TINYINT UNSIGNED NOT NULL,
+    most_confusing TEXT NOT NULL,
+    most_useful TEXT NOT NULL,
+    improvements TEXT NOT NULL,
+    submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_final_questionnaire_participant FOREIGN KEY (participant_token)
+        REFERENCES study_participants(participant_token) ON DELETE CASCADE
+)`
+
+export async function createFinalQuestionnaireTable(mysqlClient) {
+    await mysqlClient.query(questionnaireSchema)
+}
+
+export async function saveFinalQuestionnaire(mysqlClient, { participantToken }, questionnaire) {
+    const ratingFields = ['understood_purpose', 'understood_semantics', 'understood_aggregation',
+        'understood_groups', 'pattern_reuse', 'easy_to_learn', 'without_assistance', 'confident_other_dataset']
+    const fields = [...ratingFields, 'most_confusing', 'most_useful', 'improvements']
+    await mysqlClient.execute(
+        `INSERT INTO study_final_questionnaires (participant_token, ${fields.join(', ')})
+         VALUES (${Array.from({ length: fields.length + 1 }, () => '?').join(', ')})
+         ON DUPLICATE KEY UPDATE participant_token = VALUES(participant_token)`,
+        [participantToken, ...fields.map(field => questionnaire[field])]
+    )
+}
 
 /** Registra el pool de @fastify/mysql y crea las tablas si aún no existen. */
 function connectionOptions() {
@@ -101,7 +136,7 @@ async function ensureDatabase(options, administrativeOptions) {
 
 /** Vacía el esquema del estudio conservando la base y sus permisos. */
 async function resetStudySchema(mysqlClient) {
-    await mysqlClient.query('DROP TABLE IF EXISTS study_task_interactions, study_task_attempts, study_participants')
+    await mysqlClient.query('DROP TABLE IF EXISTS study_final_questionnaires, study_task_interactions, study_task_attempts, study_participants')
 }
 
 export const databasePlugin = fastifyPlugin(async function databasePlugin(fastify) {
@@ -119,6 +154,7 @@ export const databasePlugin = fastifyPlugin(async function databasePlugin(fastif
         for (const statement of schema.split(';').map(sql => sql.trim()).filter(Boolean)) {
             await fastify.mysql.query(statement)
         }
+        await createFinalQuestionnaireTable(fastify.mysql)
     })
 })
 
@@ -191,15 +227,16 @@ export async function completeTaskAttempt(mysqlClient, participant, {
     confidence,
     difficulty,
     believesCorrect,
+    comments,
     finalStatus
 }) {
     const taskAttemptId = await getOrCreateTaskAttempt(mysqlClient, { ...participant, taskNumber })
     await mysqlClient.execute(
         `UPDATE study_task_attempts
          SET completed_at = CURRENT_TIMESTAMP, completion_seconds = ?, response = ?, confidence = ?,
-             difficulty = ?, believes_correct = ?, final_status = ?
+             difficulty = ?, believes_correct = ?, comments = ?, final_status = ?
          WHERE id = ?`,
-        [completionSeconds, response, confidence, difficulty, believesCorrect, JSON.stringify(finalStatus), taskAttemptId]
+        [completionSeconds, JSON.stringify(response), confidence, difficulty, believesCorrect, comments, JSON.stringify(finalStatus), taskAttemptId]
     )
 }
 
@@ -211,7 +248,10 @@ export async function getStudyTaskProgress(mysqlClient, { participantToken }) {
         [participantToken]
     )
     const completedTaskNumbers = rows.map(row => row.task_number)
-    const nextTaskNumber = Array.from({ length: 8 }, (_, index) => index + 1)
+    const nextTaskNumber = Array.from({ length: 9 }, (_, index) => index + 1)
         .find(taskNumber => !completedTaskNumbers.includes(taskNumber)) ?? null
-    return { completedTaskNumbers, nextTaskNumber }
+    const [questionnaires] = await mysqlClient.execute(
+        'SELECT participant_token FROM study_final_questionnaires WHERE participant_token = ?', [participantToken]
+    )
+    return { completedTaskNumbers, nextTaskNumber, questionnaireCompleted: questionnaires.length > 0 }
 }

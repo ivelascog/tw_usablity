@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Final Questionnaire · TimeWidget</title>
+    <link rel="stylesheet" href="/study-page.css">
+    <link rel="stylesheet" href="/final-questionnaire.css">
+</head>
+<body class="questionnaire-page">
+<main class="study-container">
+    <div class="study-content">
+        <h1>Final Questionnaire</h1>
+        <p id="agreement-instructions">Please indicate your level of agreement with the following statements, where 1 indicates strongly disagree and 5 indicates strongly agree.</p>
+        <form id="final-questionnaire-form" action="/final-questionnaire" method="post">
+            <fieldset id="questionnaire-fields">
+                <legend class="visually-hidden">Final questionnaire responses</legend>
+                <p>Choose one response for each statement. Open questions are optional.</p>
+                <div class="questionnaire-table-wrapper">
+                    <table class="confidence-table questionnaire-table" aria-describedby="agreement-instructions">
+                        <thead><tr><th scope="col">Statement</th><th scope="col" id="rating-1">1</th><th scope="col" id="rating-2">2</th><th scope="col" id="rating-3">3</th><th scope="col" id="rating-4">4</th><th scope="col" id="rating-5">5</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row" id="statement-understood_purpose">I understood the purpose of TimeWidget.</th>
+                                <td><label class="agreement-option"><input type="radio" name="understood_purpose" value="1" aria-labelledby="statement-understood_purpose rating-1" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_purpose" value="2" aria-labelledby="statement-understood_purpose rating-2" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_purpose" value="3" aria-labelledby="statement-understood_purpose rating-3" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_purpose" value="4" aria-labelledby="statement-understood_purpose rating-4" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_purpose" value="5" aria-labelledby="statement-understood_purpose rating-5" required></label></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" id="statement-understood_semantics">I understood the difference between Contains and Intersects.</th>
+                                <td><label class="agreement-option"><input type="radio" name="understood_semantics" value="1" aria-labelledby="statement-understood_semantics rating-1" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_semantics" value="2" aria-labelledby="statement-understood_semantics rating-2" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_semantics" value="3" aria-labelledby="statement-understood_semantics rating-3" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_semantics" value="4" aria-labelledby="statement-understood_semantics rating-4" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_semantics" value="5" aria-labelledby="statement-understood_semantics rating-5" required></label></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" id="statement-understood_aggregation">I understood the difference between AND and OR aggregation modes.</th>
+                                <td><label class="agreement-option"><input type="radio" name="understood_aggregation" value="1" aria-labelledby="statement-understood_aggregation rating-1" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_aggregation" value="2" aria-labelledby="statement-understood_aggregation rating-2" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_aggregation" value="3" aria-labelledby="statement-understood_aggregation rating-3" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_aggregation" value="4" aria-labelledby="statement-understood_aggregation rating-4" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_aggregation" value="5" aria-labelledby="statement-understood_aggregation rating-5" required></label></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" id="statement-understood_groups">I understood the difference between predefined groups and TimeGroups.</th>
+                                <td><label class="agreement-option"><input type="radio" name="understood_groups" value="1" aria-labelledby="statement-understood_groups rating-1" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_groups" value="2" aria-labelledby="statement-understood_groups rating-2" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_groups" value="3" aria-labelledby="statement-understood_groups rating-3" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_groups" value="4" aria-labelledby="statement-understood_groups rating-4" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="understood_groups" value="5" aria-labelledby="statement-understood_groups rating-5" required></label></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" id="statement-pattern_reuse">I found the pattern reuse feature (Task 7) easy to understand and use.</th>
+                                <td><label class="agreement-option"><input type="radio" name="pattern_reuse" value="1" aria-labelledby="statement-pattern_reuse rating-1" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="pattern_reuse" value="2" aria-labelledby="statement-pattern_reuse rating-2" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="pattern_reuse" value="3" aria-labelledby="statement-pattern_reuse rating-3" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="pattern_reuse" value="4" aria-labelledby="statement-pattern_reuse rating-4" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="pattern_reuse" value="5" aria-labelledby="statement-pattern_reuse rating-5" required></label></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" id="statement-easy_to_learn">I found the system easy to learn after the tutorial.</th>
+                                <td><label class="agreement-option"><input type="radio" name="easy_to_learn" value="1" aria-labelledby="statement-easy_to_learn rating-1" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="easy_to_learn" value="2" aria-labelledby="statement-easy_to_learn rating-2" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="easy_to_learn" value="3" aria-labelledby="statement-easy_to_learn rating-3" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="easy_to_learn" value="4" aria-labelledby="statement-easy_to_learn rating-4" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="easy_to_learn" value="5" aria-labelledby="statement-easy_to_learn rating-5" required></label></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" id="statement-without_assistance">I was able to complete the tasks without assistance.</th>
+                                <td><label class="agreement-option"><input type="radio" name="without_assistance" value="1" aria-labelledby="statement-without_assistance rating-1" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="without_assistance" value="2" aria-labelledby="statement-without_assistance rating-2" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="without_assistance" value="3" aria-labelledby="statement-without_assistance rating-3" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="without_assistance" value="4" aria-labelledby="statement-without_assistance rating-4" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="without_assistance" value="5" aria-labelledby="statement-without_assistance rating-5" required></label></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" id="statement-confident_other_dataset">I would feel confident using TimeWidget with another temporal dataset.</th>
+                                <td><label class="agreement-option"><input type="radio" name="confident_other_dataset" value="1" aria-labelledby="statement-confident_other_dataset rating-1" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="confident_other_dataset" value="2" aria-labelledby="statement-confident_other_dataset rating-2" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="confident_other_dataset" value="3" aria-labelledby="statement-confident_other_dataset rating-3" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="confident_other_dataset" value="4" aria-labelledby="statement-confident_other_dataset rating-4" required></label></td>
+                                <td><label class="agreement-option"><input type="radio" name="confident_other_dataset" value="5" aria-labelledby="statement-confident_other_dataset rating-5" required></label></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h2>Open Questions</h2>
+                <label class="open-question" for="most-confusing">
+                    <span>What aspect of TimeWidget was the most confusing?</span>
+                    <textarea id="most-confusing" name="most_confusing" rows="4" maxlength="5000"></textarea>
+                </label>
+                <label class="open-question" for="most-useful">
+                    <span>Which feature did you find the most useful?</span>
+                    <textarea id="most-useful" name="most_useful" rows="4" maxlength="5000"></textarea>
+                </label>
+                <label class="open-question" for="improvements">
+                    <span>What would you improve?</span>
+                    <textarea id="improvements" name="improvements" rows="4" maxlength="5000"></textarea>
+                </label>
+                <button id="submit-questionnaire" class="study-action" type="submit">Submit and finish study</button>
+            </fieldset>
+        </form>
+        <div role="status" aria-live="polite">
+            <p id="questionnaire-saving" hidden>Saving your questionnaire…</p>
+            <p id="questionnaire-saved" hidden>Thank you for taking part in this study. Your responses have been saved.</p>
+            <p id="questionnaire-error" hidden>Unable to save your questionnaire. Please make sure you have completed all nine tasks and try again.</p>
+        </div>
+        <noscript><p>Please enable JavaScript to complete the questionnaire.</p></noscript>
+    </div>
+</main>
+<script src="/final-questionnaire.js"></script>
+</body>
+</html>

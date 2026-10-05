@@ -1,5 +1,4 @@
 (() => {
-  const prolificCompletionUrl = 'https://app.prolific.com/submissions/complete?cc=CZPGXD6J';
 
   function copyCoordinates(coordinates) {
     return coordinates === null || coordinates === undefined
@@ -267,12 +266,11 @@
     finishButton,
     getWidget,
     getTaskResponse,
-    selectionSummary,
+    getFinalState,
     recordInteraction,
     interactionHistory,
     taskNumber,
     isLastTask,
-    isDebugMode,
     elapsedMs,
     post,
     setDescription
@@ -287,7 +285,7 @@
       if (!taskResponse) return;
       finishButton.disabled = true;
       try {
-        const finalResult = selectionSummary();
+        const finalResult = getFinalState();
         recordInteraction('task_completed', { taskNumber });
         await post(`/study-tasks/${taskNumber}/interactions/batch`, { interactions: interactionHistory });
         const saved = await post(`/study-tasks/${taskNumber}/complete`, {
@@ -297,17 +295,12 @@
         });
         if (!saved) throw new Error('Unable to save the task.');
         finished = true;
-        if (isDebugMode() && isLastTask) {
-          setDescription('Task completed and saved in debug mode. Use the task navigation to continue.');
-          finishButton.textContent = 'Task saved';
-          return;
-        }
         setDescription(isLastTask
-          ? 'Task completed. Your final result and completion time have been saved.'
+          ? 'Task completed. Moving to the final questionnaire…'
           : 'Task completed. Your final result and completion time have been saved. Moving to the next task…');
         finishButton.textContent = 'Task saved';
         const nextUrl = isLastTask
-          ? prolificCompletionUrl
+          ? `/final-questionnaire.html${window.location.search}`
           : `/task-${taskNumber + 1}.html${window.location.search}`;
         setTimeout(() => window.location.replace(nextUrl), 800);
       } catch (error) {

@@ -1,9 +1,9 @@
-import { addTaskInteraction, addTaskInteractions, completeTaskAttempt, createParticipantSession, findParticipantSession, getStudyTaskProgress } from './database.js'
+import { addTaskInteraction, addTaskInteractions, completeTaskAttempt, createParticipantSession, findParticipantSession, getStudyTaskProgress, saveFinalQuestionnaire } from './database.js'
 import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 
 const STUDY_DEBUG_MODE = process.env.STUDY_DEBUG_MODE === 'true'
-const TIME_WIDGET_SCRIPT_URL = process.env.TIME_WIDGET_SCRIPT_URL || 'https://cdn.jsdelivr.net/npm/time-widget@0.0.32/dist/TimeWidget.min.js'
+const TIME_WIDGET_SCRIPT_URL = process.env.TIME_WIDGET_SCRIPT_URL || 'https://cdn.jsdelivr.net/npm/time-widget@latest/dist/TimeWidget.min.js'
 const MAX_TASK_ANSWER = 4294967295
 
 function isTrackingValue(value) {
@@ -19,7 +19,7 @@ function participantFrom(body) {
 
 function taskNumberOrNull(value) {
     const taskNumber = Number(value)
-    return Number.isInteger(taskNumber) && taskNumber >= 1 && taskNumber <= 8 ? taskNumber : null
+    return Number.isInteger(taskNumber) && taskNumber >= 1 && taskNumber <= 9 ? taskNumber : null
 }
 
 function cookieValue(cookieHeader, name) {
@@ -38,14 +38,53 @@ async function sendAsset(reply, file, type) {
     return reply.send(await readFile(new URL(file, import.meta.url)))
 }
 
-function isValidTaskResponse(response) {
-    return Number.isInteger(response?.answer) && response.answer >= 0 && response.answer <= MAX_TASK_ANSWER &&
+function isValidTaskResponse(response, taskNumber) {
+    const validCount = value => Number.isInteger(value) && value >= 0 && value <= MAX_TASK_ANSWER
+    const groupChoices = ['Coastal Stations', 'Interior Stations', 'Both groups have the same number of stations']
+    const expectedAnswers = taskNumber >= 6 ? 2 : 1
+    return Array.isArray(response?.answers) && response.answers.length === expectedAnswers &&
+        response.answers.every(taskNumber === 9 ? value => groupChoices.includes(value) : validCount) &&
+        (taskNumber === 9 ? response.answer === null : response.answer === response.answers[0]) &&
+        typeof response.comments === 'string' && response.comments.length <= 5000 &&
         Number.isInteger(response.difficulty) && response.difficulty >= 1 && response.difficulty <= 5 &&
         typeof response.believesCorrect === 'boolean' &&
         Number.isInteger(response.confidence) && response.confidence >= 1 && response.confidence <= 5
 }
 
 async function routes(fastify) {
+    fastify.get('/final-questionnaire.html', async (request, reply) => {
+        if (!STUDY_DEBUG_MODE) {
+            const participant = await participantFromSession(fastify, request)
+            const search = new URL(request.url, 'http://localhost').search
+            if (!participant) return reply.redirect(`/task-1.html${search}`)
+            const progress = await getStudyTaskProgress(fastify.mysql, participant)
+            if (progress.nextTaskNumber !== null) return reply.redirect(`/task-${progress.nextTaskNumber}.html${search}`)
+            if (progress.questionnaireCompleted) return reply.redirect('https://app.prolific.com/submissions/complete?cc=CZPGXD6J')
+        }
+        return sendAsset(reply, '../public/final-questionnaire.html', 'text/html; charset=utf-8')
+    })
+    fastify.get('/final-questionnaire.js', async (_request, reply) =>
+        sendAsset(reply, '../public/final-questionnaire.js', 'application/javascript; charset=utf-8'))
+    fastify.get('/final-questionnaire.css', async (_request, reply) =>
+        sendAsset(reply, '../public/final-questionnaire.css', 'text/css; charset=utf-8'))
+    fastify.post('/final-questionnaire', async (request, reply) => {
+        const participant = await participantFromSession(fastify, request)
+        if (!participant) return reply.code(401).send({ error: 'Start the study before completing the questionnaire.' })
+        const questionnaire = request.body
+        const ratingFields = ['understood_purpose', 'understood_semantics', 'understood_aggregation',
+            'understood_groups', 'pattern_reuse', 'easy_to_learn', 'without_assistance', 'confident_other_dataset']
+        const textFields = ['most_confusing', 'most_useful', 'improvements']
+        if (!questionnaire || !ratingFields.every(field => Number.isInteger(questionnaire[field]) && questionnaire[field] >= 1 && questionnaire[field] <= 5) ||
+            !textFields.every(field => typeof questionnaire[field] === 'string' && questionnaire[field].length <= 5000)) {
+            return reply.code(400).send({ error: 'Please rate all eight statements from 1 to 5 and limit each open answer to 5,000 characters.' })
+        }
+        const progress = await getStudyTaskProgress(fastify.mysql, participant)
+        if (!STUDY_DEBUG_MODE && progress.nextTaskNumber !== null) {
+            return reply.code(409).send({ error: 'Complete all nine tasks before submitting the questionnaire.' })
+        }
+        await saveFinalQuestionnaire(fastify.mysql, participant, questionnaire)
+        return { completionUrl: STUDY_DEBUG_MODE ? null : 'https://app.prolific.com/submissions/complete?cc=CZPGXD6J' }
+    })
     fastify.get('/', async (_request, reply) => reply.type('text/html; charset=utf-8').send(await readFile(new URL('../public/index.html', import.meta.url))))
     fastify.get('/introduction.html', async (_request, reply) => {
         reply.header('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -85,7 +124,8 @@ async function routes(fastify) {
             return { prolificPid: anonymousId, studyId: anonymousId, sessionId: anonymousId }
         })()
         const session = await createParticipantSession(fastify.mysql, { participantToken: randomUUID(), ...participant })
-        reply.header('Set-Cookie', `study_participant_id=${encodeURIComponent(session.participant_token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`)
+        const secure = request.protocol === 'https' ? '; Secure' : ''
+        reply.header('Set-Cookie', `study_participant_id=${encodeURIComponent(session.participant_token)}; Path=/${secure}; HttpOnly; SameSite=Lax; Max-Age=2592000`)
         return reply.code(204).send()
     })
     fastify.get('/study-tasks/progress', async (request, reply) => {
@@ -125,7 +165,7 @@ async function routes(fastify) {
         const participant = await participantFromSession(fastify, request)
         const taskNumber = taskNumberOrNull(request.params.taskNumber)
         const { completionSeconds, finalResult, taskResponse } = request.body ?? {}
-        if (!participant || !taskNumber || !Number.isInteger(completionSeconds) || completionSeconds < 0 || !isValidTaskResponse(taskResponse)) {
+        if (!participant || !taskNumber || !Number.isInteger(completionSeconds) || completionSeconds < 0 || !isValidTaskResponse(taskResponse, taskNumber)) {
             return reply.code(400).send({ error: 'Invalid completion data' })
         }
         const progress = await getStudyTaskProgress(fastify.mysql, participant)
@@ -133,10 +173,11 @@ async function routes(fastify) {
         await completeTaskAttempt(fastify.mysql, participant, {
             taskNumber,
             completionSeconds,
-            response: taskResponse.answer,
+            response: taskResponse.answers.length === 1 ? taskResponse.answers[0] : taskResponse.answers,
             confidence: taskResponse.confidence,
             difficulty: taskResponse.difficulty,
             believesCorrect: taskResponse.believesCorrect,
+            comments: taskResponse.comments,
             finalStatus: finalResult ?? null
         })
         return reply.code(204).send()

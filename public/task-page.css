@@ -250,6 +250,10 @@ h1 {
   text-align: center;
 }
 
+#description:empty {
+  display: none;
+}
+
 #description {
   display: inline-flex;
   align-items: center;
@@ -264,6 +268,7 @@ h1 {
 
 #time-widget {
   min-height: 0;
+  margin-top: 1rem;
   overflow: visible;
   padding: 0.75rem;
   border: 1px solid #e3eaf3;

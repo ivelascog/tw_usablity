@@ -10,6 +10,10 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3000
+      HTTPS_ENABLED: "${HTTPS_ENABLED:-true}"
+      CERT_DIRECTORY: /cert
+      TLS_CERT_FILE: "${TLS_CERT_FILE:-fullchain.pem}"
+      TLS_KEY_FILE: "${TLS_KEY_FILE:-privkey.pem}"
       MYSQL_HOST: database
       MYSQL_PORT: 3306
       MYSQL_USER: "${MYSQL_USER:-tw_user}"
@@ -19,9 +23,16 @@ services:
       RESET_DATABASE_ON_START: "${RESET_DATABASE_ON_START:-true}"
       STUDY_DEBUG_MODE: "${STUDY_DEBUG_MODE:-false}"
       TIME_WIDGET_SCRIPT_URL: "${TIME_WIDGET_SCRIPT_URL:-}"
+    volumes:
+      - type: bind
+        source: "${CERT_DIRECTORY:-.}"
+        target: /cert
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       database:
-        condition: service_healthy
+        condition: service_started
 
   database:
     image: mysql:8.4
@@ -33,12 +44,6 @@ services:
       MYSQL_PASSWORD: "${MYSQL_PASSWORD:-tw_password}"
     volumes:
       - mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 20s
 
 volumes:
   mysql_data:
