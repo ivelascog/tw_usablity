@@ -3,10 +3,12 @@
   if (!referenceGuide) return;
 
   let loaded = false;
-  referenceGuide.addEventListener('toggle', async () => {
+  let loading = false;
+  async function updateReferenceGuide() {
     document.body.classList.toggle('reference-guide-open', referenceGuide.open);
-    if (!referenceGuide.open || loaded) return;
+    if (!referenceGuide.open || loaded || loading) return;
 
+    loading = true;
     const content = referenceGuide.querySelector('.reference-guide-content');
     content.textContent = 'Loading reference guide…';
     try {
@@ -20,6 +22,11 @@
       loaded = true;
     } catch (error) {
       content.textContent = error.message;
+    } finally {
+      loading = false;
     }
-  });
+  }
+  referenceGuide.addEventListener('toggle', updateReferenceGuide);
+  if (!referenceGuide.closest('[hidden]')) referenceGuide.open = true;
+  updateReferenceGuide();
 })();

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comprehension check 2 · TimeWidget</title>
+  <link rel="stylesheet" href="/study-page.css">
+  <link rel="stylesheet" href="/tasks/task-page.css">
+  <link rel="stylesheet" href="/attention-test/examples.css">
+  <link rel="stylesheet" href="/study-checks.css">
+  <link rel="stylesheet" href="/comprehension-check/comprehension.css">
+</head>
+<body data-comprehension-figure="2">
+  <main class="study-container"><div class="study-content">
+    <h1>Comprehension check 2</h1>
+    <details class="reference-guide" data-reference-guide open>
+      <summary>Reference guide</summary>
+      <div class="reference-guide-content" aria-live="polite">Loading reference guide…</div>
+    </details>
+    <p>You have <strong>two attempts</strong> to answer this question. If you are not sure, <strong>re-read the key information below</strong> before you answer.</p>
+    <h2>Key information</h2>
+    <ul>
+      <li>The <strong>Groups panel</strong> is on the right side of the interface.</li>
+      <li>The <strong>number in brackets</strong> next to each group name is the <strong>number of weather stations selected by that group</strong>.</li>
+      <li><strong>“Non selected”</strong> shows the number of weather stations that no group selects.</li>
+      <li>When a task asks <strong>how many weather stations a group contains</strong>, write the <strong>number in brackets</strong> next to the group name in <strong>“Your Answer”</strong>.</li>
+    </ul>
+    <figure aria-label="TimeWidget group station counts example">
+      <div id="time-widget" inert></div>
+      <p id="example-error" role="alert" hidden></p>
+    </figure>
+    <p>Imagine that a task asks: <em>“How many weather stations does Group 1 contain?”</em></p>
+    <form data-study-check="comprehension-2">
+      <fieldset class="answer-options">
+        <legend>Which number would you write in “Your Answer”?</legend>
+        <label><input type="radio" name="comprehension-answer" value="2" required> <span>2</span></label>
+        <label><input type="radio" name="comprehension-answer" value="7" required> <span>7</span></label>
+        <label><input type="radio" name="comprehension-answer" value="23" required> <span>23</span></label>
+        <label><input type="radio" name="comprehension-answer" value="30" required> <span>30</span></label>
+      </fieldset>
+      <p class="check-error" role="alert" hidden></p>
+      <button class="study-action" type="submit" disabled>Continue</button>
+      <a class="study-action check-exit" hidden>Return to Prolific</a>
+    </form>
+  </div></main>
+  <script src="/vendor/d3.min.js"></script>
+  <script src="/vendor/TimeWidget.min.js"></script>
+  <script src="/comprehension-check/figures.js"></script>
+  <script src="/study-checks.js"></script>
+  <script src="/reference-guide.js"></script>
+</body>
+</html>

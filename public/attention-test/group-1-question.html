@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attention check 1 · TimeWidget</title>
+  <link rel="stylesheet" href="../tasks/task-page.css">
+  <link rel="stylesheet" href="./examples.css">
+  <link rel="stylesheet" href="/study-checks.css">
+</head>
+<body data-example="groups">
+  <main>
+    <h1>Attention check 1</h1>
+    <p class="example-description">This graph represents the TimeWidget interface, where the Y-axis shows temperatures and the X-axis shows the different months. We can observe three lines, where each line represents a weather station. The first two lines, in blue, indicate that these two stations belong to Group 1. The third line, in red, indicates that this station belongs to Group 2.</p>
+
+    <div id="time-widget" aria-label="Interactive TimeWidget example"></div>
+    <p id="example-error" role="alert" hidden></p>
+
+    <form data-study-check="attention-1">
+    <p class="question" id="group-question">How many weather stations belong to Group 1?</p>
+    <fieldset class="answer-options" aria-labelledby="group-question">
+      <legend>Answer options</legend>
+      <label><input type="radio" required name="station-count" value="0"> <span>None</span></label>
+      <label><input type="radio" required name="station-count" value="1"> <span>One</span></label>
+      <label><input type="radio" required name="station-count" value="2"> <span>Two</span></label>
+      <label><input type="radio" required name="station-count" value="3"> <span>Three</span></label>
+    </fieldset>
+    <p class="check-error" role="alert" hidden></p>
+    <button class="study-action" type="submit">Continue</button>
+    </form>
+  </main>
+  <script src="../vendor/d3.min.js"></script>
+  <script src="../vendor/TimeWidget.min.js"></script>
+  <script src="./examples.js"></script>
+  <script src="/study-checks.js"></script>
+</body>
+</html>

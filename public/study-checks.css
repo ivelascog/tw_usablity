@@ -1,0 +1,29 @@
+button.study-action {
+  display: inline-block;
+  margin-top: 1.75rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #1769aa;
+  box-shadow: 0 3px 8px #1769aa33;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.study-action:hover:not(:disabled) { background: #105b95; }
+button.study-action:focus-visible { outline: 3px solid #1769aa66; outline-offset: 3px; }
+
+button.study-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.check-error {
+  color: #a62121;
+}
+
+[hidden] {
+  display: none !important;
+}

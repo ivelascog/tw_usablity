@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{task-title}} · TimeWidget</title>
+        <link rel="stylesheet" href="/tasks/task-page.css">
+    </head>
+    <body>
+        <main>
+            {{task-content}}
+            <details class="reference-guide" data-reference-guide>
+                <summary>Reference guide</summary>
+                <div class="reference-guide-content" aria-live="polite">Open the guide to load its contents.</div>
+            </details>
+            <button id="start-task" type="button" disabled>Start task</button>
+            <p id="description" role="status">Preparing task…</p>
+            <section id="task-workspace" hidden>
+                <div id="time-widget"></div>
+                <form id="task-response-form">
+                    <h2>Your task response</h2>
+                    <p class="response-intro" hidden></p>
+                    {{task-answers}}
+                    <button id="submit-answer" type="submit">Submit answer</button>
+                    <section id="task-feedback" hidden>
+                        <h2>Tell us about this task</h2>
+                        <fieldset>
+                            <legend>How easy was the task you performed?</legend>
+                            <p class="scale-help">1 = Very difficult — 5 = Very easy</p>
+                            <div class="rating-options">
+                                <label><input disabled type="radio" name="difficulty" value="1" required> <span><strong>1</strong> Very difficult</span></label>
+                                <label><input disabled type="radio" name="difficulty" value="2" required> <span><strong>2</strong> Difficult</span></label>
+                                <label><input disabled type="radio" name="difficulty" value="3" required> <span><strong>3</strong> Neither easy nor difficult</span></label>
+                                <label><input disabled type="radio" name="difficulty" value="4" required> <span><strong>4</strong> Easy</span></label>
+                                <label><input disabled type="radio" name="difficulty" value="5" required> <span><strong>5</strong> Very easy</span></label>
+                            </div>
+                        </fieldset>
+                        <fieldset>
+                            <legend>How confident are you that your answer is correct?</legend>
+                            <p class="scale-help">1 = Very unconfident — 5 = Very confident</p>
+                            <div class="confidence-options">
+                                <label><input disabled type="radio" name="confidence" value="1" required> <span><strong>1</strong> Very unconfident</span></label>
+                                <label><input disabled type="radio" name="confidence" value="2" required> <span><strong>2</strong> Unconfident</span></label>
+                                <label><input disabled type="radio" name="confidence" value="3" required> <span><strong>3</strong> Neither confident nor unconfident</span></label>
+                                <label><input disabled type="radio" name="confidence" value="4" required> <span><strong>4</strong> Confident</span></label>
+                                <label><input disabled type="radio" name="confidence" value="5" required> <span><strong>5</strong> Very confident</span></label>
+                            </div>
+                        </fieldset>
+                        <label class="answer-field" for="task-comments">
+                            <span><strong>Comments (optional)</strong></span>
+                            <textarea disabled id="task-comments" name="comments" maxlength="5000"></textarea>
+                        </label>
+                        <button id="finish-task" type="submit">Continue</button>
+                    </section>
+                </form>
+            </section>
+        </main>
+        <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+        <script src="/time-widget.js"></script>
+        <script src="/tasks/task-events.js"></script>
+        <script src="/reference-guide.js"></script>
+        <script src="/tasks/task-page.js" data-task-number="{{task-number}}"></script>
+    </body>
+</html>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Final Questionnaire · TimeWidget</title>
     <link rel="stylesheet" href="/study-page.css">
-    <link rel="stylesheet" href="/final-questionnaire.css">
+    <link rel="stylesheet" href="/final-questionnaire/final-questionnaire.css">
 </head>
 <body class="questionnaire-page">
 <main class="study-container">
@@ -45,7 +45,7 @@
                                 <td><label class="agreement-option"><input type="radio" name="understood_aggregation" value="5" aria-labelledby="statement-understood_aggregation rating-5" required></label></td>
                             </tr>
                             <tr>
-                                <th scope="row" id="statement-understood_groups">I understood the difference between predefined groups and TimeGroups.</th>
+                                <th scope="row" id="statement-understood_groups">I understood the difference between data categories and TimeGroups.</th>
                                 <td><label class="agreement-option"><input type="radio" name="understood_groups" value="1" aria-labelledby="statement-understood_groups rating-1" required></label></td>
                                 <td><label class="agreement-option"><input type="radio" name="understood_groups" value="2" aria-labelledby="statement-understood_groups rating-2" required></label></td>
                                 <td><label class="agreement-option"><input type="radio" name="understood_groups" value="3" aria-labelledby="statement-understood_groups rating-3" required></label></td>
@@ -69,7 +69,7 @@
                                 <td><label class="agreement-option"><input type="radio" name="easy_to_learn" value="5" aria-labelledby="statement-easy_to_learn rating-5" required></label></td>
                             </tr>
                             <tr>
-                                <th scope="row" id="statement-without_assistance">I was able to complete the tasks without assistance.</th>
+                                <th scope="row" id="statement-without_assistance">I was able to complete the tasks.</th>
                                 <td><label class="agreement-option"><input type="radio" name="without_assistance" value="1" aria-labelledby="statement-without_assistance rating-1" required></label></td>
                                 <td><label class="agreement-option"><input type="radio" name="without_assistance" value="2" aria-labelledby="statement-without_assistance rating-2" required></label></td>
                                 <td><label class="agreement-option"><input type="radio" name="without_assistance" value="3" aria-labelledby="statement-without_assistance rating-3" required></label></td>
@@ -100,7 +100,7 @@
                     <span>What would you improve?</span>
                     <textarea id="improvements" name="improvements" rows="4" maxlength="5000"></textarea>
                 </label>
-                <button id="submit-questionnaire" class="study-action" type="submit">Submit and finish study</button>
+                <button id="submit-questionnaire" class="study-action" type="submit">Finish</button>
             </fieldset>
         </form>
         <div role="status" aria-live="polite">
@@ -111,6 +111,6 @@
         <noscript><p>Please enable JavaScript to complete the questionnaire.</p></noscript>
     </div>
 </main>
-<script src="/final-questionnaire.js"></script>
+<script src="/final-questionnaire/final-questionnaire.js"></script>
 </body>
 </html>

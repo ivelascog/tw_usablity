@@ -6,7 +6,8 @@
     <title>TimeWidget Reference Guide</title>
     <script>
       (() => {
-        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=CNCGVYOL';
+        if (window.studyDebugMode === true) return;
+        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=C1LT1PIY';
         const userAgent = navigator.userAgent;
         const isDesktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) && /Windows|Macintosh|Linux|CrOS/i.test(userAgent);
         const isGoogleChrome = navigator.userAgentData?.brands

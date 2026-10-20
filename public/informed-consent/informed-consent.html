@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informed Consent · TimeWidget</title>
+  <script>
+    (() => {
+      if (window.studyDebugMode === true) return;
+      const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=C1LT1PIY';
+      const userAgent = navigator.userAgent;
+      const isDesktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) && /Windows|Macintosh|Linux|CrOS/i.test(userAgent);
+      const isGoogleChrome = navigator.userAgentData?.brands
+        ? navigator.userAgentData.brands.some(({ brand }) => brand === 'Google Chrome')
+        : /Chrome\/\d+/i.test(userAgent) && !/Edg\/|OPR\/|Opera|SamsungBrowser/i.test(userAgent);
+
+      if (!isDesktop || !isGoogleChrome) window.location.replace(incompatibleDeviceUrl);
+    })();
+  </script>
+  <link rel="stylesheet" href="/study-page.css">
+  <link rel="stylesheet" href="/informed-consent/informed-consent.css">
+</head>
+<body class="consent-page">
+  <main class="study-container">
+    <header class="consent-header">
+      <p class="consent-eyebrow">TimeWidget · Universidad Rey Juan Carlos</p>
+      <h1>Participant information<br>and informed consent</h1>
+      <p class="consent-study-title">Evaluation of the Usability of TimeWidget for the Exploration of Temporal Data</p>
+      <div class="consent-header-footer">
+        <div><p><strong>Principal investigator</strong><br>Dr. Sofía Bayona Beriso</p><a href="mailto:sofia.bayona@urjc.es">sofia.bayona@urjc.es</a></div>
+        <a class="consent-download" href="/informed-consent/participant-information.txt" download>Download information and consent <span aria-hidden="true">↓</span></a>
+      </div>
+    </header>
+    <div class="consent-layout">
+      <nav class="consent-navigation" aria-label="On this page">
+        <a href="#study-purpose">The study</a>
+        <a href="#collected-data">Your data</a>
+        <a href="#rights">Your rights</a>
+        <a href="#revocation-heading">Withdrawal</a>
+        <a href="#consent-heading">Your consent</a>
+      </nav>
+      <div class="study-content">
+      <article aria-label="Participant Information Sheet">
+          <p>We thank you for your interest in this study. In order for you to participate in it, your consent is necessary, so we ask that you take the time needed to read the following information carefully, and that you ask as many questions as you consider necessary to the researcher whose contact details appear above, so that you may consider yourself truly informed.</p>
+          <p>Please be aware that, in any case, your decision to participate is entirely voluntary and that, even if you have decided to participate, you may withdraw said consent at any time, without any consequence whatsoever for you.</p>
+        <section aria-labelledby="study-purpose"><h2 id="study-purpose">Purpose of the study</h2>
+          <p>This study aims to evaluate the usability, ease of learning and user experience of TimeWidget, an interactive visualization tool designed to facilitate the exploration and analysis of temporal data.</p>
+          <p>The aim is to understand how users interact with this type of tool, to identify possible usability difficulties and to obtain information that contributes to improving its design and functionality.</p>
+          <p>The results of the study may be used in scientific publications and academic activities related to information visualization and human-computer interaction.</p>
+        </section>
+        <section aria-labelledby="research-team"><h2 id="research-team">Research team</h2>
+          <p>This study is being conducted by research staff of the Universidad Rey Juan Carlos (URJC) and academic collaborators specialized in Information Visualization and Human-Computer Interaction.</p>
+          <p>If you wish to make any enquiry related to the study, you may contact the principal investigator by means of the email address indicated above.</p>
+        </section>
+        <section aria-labelledby="duration"><h2 id="duration">Duration and compensation</h2>
+          <p>The estimated duration of participation is approximately 40 minutes. Participation includes:</p>
+          <ol>
+            <li>Reading the information sheet and accepting the informed consent.</li>
+            <li>Watching a short tutorial video (approximately 5 minutes).</li>
+            <li>Completing a short demographic questionnaire (approximately 2 minutes).</li>
+            <li>Carrying out several data exploration tasks using TimeWidget (approximately 25-30 minutes).</li>
+            <li>Completing a final opinion and usability questionnaire (approximately 3-5 minutes).</li>
+          </ol>
+          <p>As compensation for your participation, you will receive approximately 12 € (14 USD) through the Prolific Technologies Plc platform.</p>
+        </section>
+        <section aria-labelledby="participation"><h2 id="participation">Participation and risks</h2>
+          <p>The study will be carried out entirely online.</p>
+          <p>If you agree to participate, you will access the TimeWidget tool using a computer that has audio and a Chrome web browser and you will carry out various tasks related to the exploration of temporal data. During the study you will be asked to answer questions about the results obtained, as well as to rate the difficulty of the tasks and the degree of confidence in your answers.</p>
+          <p>The research presents a minimal risk. No physical, medical, psychological, legal or social risks arising from participation are foreseen. The only foreseeable inconvenience is the time needed to complete the activity.</p>
+          <p>The direct benefit for the participant will consist of the financial compensation associated with their participation. In addition, they will contribute to the advancement of scientific research in the field of data visualization and interactive systems.</p>
+        </section>
+        <section aria-labelledby="collected-data"><h2 id="collected-data">Data collected</h2>
+          <p>During the study the following data will be collected:</p>
+          <h3>Demographic information</h3>
+          <ul>
+            <li>Age.</li>
+            <li>Gender.</li>
+            <li>Level of education.</li>
+            <li>Previous experience in computing.</li>
+            <li>Previous experience with interactive visualization tools.</li>
+          </ul>
+          <h3>Information derived from the interaction with the tool</h3>
+          <ul>
+            <li>Time spent on each task.</li>
+            <li>Correctness of the answers.</li>
+            <li>Answers to questionnaires.</li>
+            <li>Subjective ratings of difficulty and confidence.</li>
+            <li>Comments and suggestions in open questions.</li>
+            <li>Interactions performed with the tool necessary to analyse the usability of the system.</li>
+          </ul>
+          <p>The research team will not directly collect names, postal addresses, email addresses, telephone numbers or other equivalent personal identifiers.</p>
+        </section>
+        <section aria-labelledby="confidentiality"><h2 id="confidentiality">Confidentiality and data protection</h2>
+          <p>The researchers will not collect direct personal identifiers.</p>
+          <p>Participants will be recruited through the platform Prolific Technologies Plc., which will manage the recruitment process and the financial compensation of the participants. As a consequence, certain data associated with your user account will be processed by said entity in accordance with its privacy policy and with the applicable regulations on data protection and international transfers. The research team will not have access to the identifying or financial data managed by Prolific. It will only receive an alphanumeric identifier generated by the platform together with the answers provided during the study and the non-identifying demographic data described above.</p>
+          <p>Once data collection has been completed, the information used for the analysis will be stored in the institutional Microsoft 365 environment of the Universidad Rey Juan Carlos, protected by means of institutional authentication, access control and encryption mechanisms. Only authorized members of the research team will have access to the data.</p>
+          <p>The results of the study may only be published in aggregated or anonymized form, without it being possible to identify any participant.</p>
+          <p>You can obtain more information about the data processing carried out by Prolific at:</p>
+          <ul>
+            <li><a href="https://www.prolific.com/privacy-policy" target="_blank" rel="noopener noreferrer">https://www.prolific.com/privacy-policy</a></li>
+            <li><a href="https://www.prolific.com/legal" target="_blank" rel="noopener noreferrer">https://www.prolific.com/legal</a></li>
+          </ul>
+          <p>This study involves the processing of personal data, therefore the researchers will guarantee at all times the confidentiality in the processing thereof, complying with the regulations on the protection of personal data, in particular, European Regulation 679/2016, of 27 April, the General Data Protection Regulation, as well as Organic Law 3/2018, of 5 December, on the Protection of Personal Data and Guarantee of Digital Rights.</p>
+          <p>In application of the data protection regulations, we inform you of the following:</p>
+        </section>
+        <section aria-labelledby="controller"><h2 id="controller">Data controller</h2>
+          <p>The data controller is the Universidad Rey Juan Carlos, c/Tulipán s/n 28233 Móstoles.</p>
+        </section>
+        <section aria-labelledby="data-purpose"><h2 id="data-purpose">Consent and purpose</h2>
+          <p>Your personal data will be processed with your express consent, within the framework of the research function carried out at the Universidad Rey Juan Carlos, with the sole purpose of carrying out the research proposed in this study, and may only be used for additional and compatible research purposes after prior anonymization thereof.</p>
+          <p>You may withdraw your consent at any time and without any consequence for you.</p>
+        </section>
+        <section aria-labelledby="data-sharing"><h2 id="data-sharing">Communication of data</h2>
+          <p>The personal data collected will not be disclosed without your express consent except in cases where there is a legal obligation to do so or after prior anonymization thereof, in such a way that their re-identification is not possible. The data obtained during the study may be used for scientific publications and academic dissemination activities only in anonymized form, without it being possible to directly or indirectly identify any participant.</p>
+        </section>
+        <section aria-labelledby="retention"><h2 id="retention">Data retention</h2>
+          <p>Your personal data will be retained for two years after the completion of the study, and will subsequently be securely deleted. Data that may be used in scientific publications will remain exclusively in anonymized form.</p>
+        </section>
+        <section aria-labelledby="rights"><h2 id="rights">Your rights</h2>
+          <p>In application of your right to the protection of personal data, we inform you that you may at any time exercise your rights of access, rectification, erasure, restriction of processing, objection and others recognized by the General Data Protection Regulation, as well as by Organic Law 3/2018, on the Protection of Personal Data and guarantee of digital rights, by sending your request to the Universidad Rey Juan Carlos, C/ Tulipán s/n, 28933-Móstoles, through the registry , at its electronic office and at the email address <a href="mailto:protecciondedatos@urjc.es">protecciondedatos@urjc.es</a>.</p>
+          <p>You may also request any clarification or information about the exercise of these rights by contacting the Data Protection Officer of the URJC, by means of a written communication addressed to <a href="mailto:protecciondedatos@urjc.es">protecciondedatos@urjc.es</a>.</p>
+          <p>Likewise, and especially if you consider that you have not obtained full satisfaction in the exercise of your rights, we inform you that you may file a complaint with the national supervisory authority for data protection, by contacting the Spanish Data Protection Agency, C/ Jorge Juan, 6 – 28001 Madrid or at <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">www.aepd.es</a>.</p>
+          <p>You can find more information about the protection of your personal data at <a href="https://www.urjc.es/proteccion-de-datos" target="_blank" rel="noopener noreferrer">https://www.urjc.es/proteccion-de-datos</a>.</p>
+          <p>We remind you that you may request any clarification or ask any question to make sure that you have all the information you need to make your decision.</p>
+          <p>If you decide to participate, please complete the informed consent below, confirming that you accept and consent to participate in the study after having received all the information.</p>
+        </section>
+      </article>
+      <section aria-labelledby="revocation-heading">
+        <h2 id="revocation-heading">Right of revocation</h2>
+        <p>You may withdraw your consent at any time, without any consequence for you. You may revoke the informed consent previously granted if you do not wish to continue in the study.</p>
+      </section>
+      <form id="consent-form" data-version="f034628149dd56e1855df5b8b6c183726fce99038ae78a78872b08f18e044b2f" aria-labelledby="consent-heading">
+        <h2 id="consent-heading">Informed consent</h2>
+        <fieldset id="consent-confirmations">
+          <legend>On my own behalf</legend>
+          <label class="consent-confirmation"><input type="checkbox" name="confirmation" value="1" required> <span><span class="consent-statement">I confirm that I have read the information sheet and understood what it says. I have been given the opportunity to ask the questions I considered necessary in order to understand it properly.</span><span class="consent-statement">I state my free and informed will to participate voluntarily in the study and acknowledge that a copy of this consent is available to me.</span><span class="consent-statement">I expressly consent to the processing of my personal data for the purposes mentioned above, in relation to the management and execution of the research project.</span></span></label>
+        </fieldset>
+        <fieldset class="consent-decision">
+          <legend>Your decision</legend>
+          <label><input type="radio" name="decision" value="accepted" required> <span>I agree to participate</span></label>
+          <label><input type="radio" name="decision" value="declined" required> <span>I do not agree to participate</span></label>
+        </fieldset>
+        <p id="consent-error" role="alert" hidden></p>
+        <button class="study-action" id="consent-submit" type="submit">Continue</button>
+      </form>
+      <section id="consent-declined" role="status" hidden tabindex="-1">
+        <h2>You have chosen not to participate</h2>
+        <p>You will not continue to the study. Redirecting you to Prolific… If you are not redirected automatically, use the button below.</p>
+        <a class="study-action study-action--secondary" href="https://app.prolific.com/submissions/complete?cc=CM38B91O">Return to Prolific</a>
+      </section>
+      </div>
+    </div>
+  </main>
+  <script src="/informed-consent/informed-consent.js"></script>
+</body>
+</html>

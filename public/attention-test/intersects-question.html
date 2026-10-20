@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attention check 2 · TimeWidget</title>
+  <link rel="stylesheet" href="../tasks/task-page.css">
+  <link rel="stylesheet" href="./examples.css">
+  <link rel="stylesheet" href="/study-checks.css">
+</head>
+<body data-example="intersects">
+  <main>
+    <h1>Attention check 2</h1>
+    <details class="reference-guide" data-reference-guide open>
+      <summary>Reference guide</summary>
+      <div class="reference-guide-content" aria-live="polite">Loading reference guide…</div>
+    </details>
+    <p class="example-description">In the figure, we can observe the group 2 (in orange) formed by the selection of the orange box that appears. If you look closely, the box has the selection mode “Intersects” (dashed borders), which means it selects all the lines that entered the temperature range selected by the box (between 0 and 30ºC) at least once during those months. Looking to the right, the group represented by the orange box — that is, Group 2 — indicates (in brackets) that 15 lines, i.e., 15 weather stations, have been selected.</p>
+
+    <div id="time-widget" aria-label="Interactive TimeWidget example"></div>
+    <p id="example-error" role="alert" hidden></p>
+
+    <form data-study-check="attention-2">
+    <p class="question" id="selection-question">What selection mode does the box have?</p>
+    <fieldset class="answer-options" aria-labelledby="selection-question">
+      <legend>Answer options</legend>
+      <label><input type="radio" required name="selection-mode" value="and"> <span>Aggregation mode: “And”</span></label>
+      <label><input type="radio" required name="selection-mode" value="or"> <span>Aggregation mode: “Or”</span></label>
+      <label><input type="radio" required name="selection-mode" value="intersects"> <span>Selection mode: “Intersects”</span></label>
+      <label><input type="radio" required name="selection-mode" value="contains"> <span>Selection mode: “Contains”</span></label>
+    </fieldset>
+    <p class="check-error" role="alert" hidden></p>
+    <button class="study-action" type="submit">Continue</button>
+    </form>
+  </main>
+  <script src="../vendor/d3.min.js"></script>
+  <script src="../vendor/TimeWidget.min.js"></script>
+  <script src="./examples.js"></script>
+  <script src="/study-checks.js"></script>
+  <script src="/reference-guide.js"></script>
+</body>
+</html>

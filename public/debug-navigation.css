@@ -1,0 +1,28 @@
+.study-debug-navigation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #d9a12c;
+  border-radius: 9px;
+  color: #684200;
+  background: #fff8df;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+.study-debug-navigation strong { flex: 0 0 auto; }
+.study-debug-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.study-debug-links a {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #d9a12c;
+  border-radius: 6px;
+  color: #654000;
+  background: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.study-debug-links a:hover { background: #ffeab0; }
+.study-debug-links a:focus-visible { outline: 3px solid #9a6200; outline-offset: 2px; }
+.study-debug-links a[aria-current="page"] { color: #fff; background: #9a6200; }

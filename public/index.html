@@ -6,7 +6,8 @@
     <title>Participant Instructions · TimeWidget</title>
     <script>
       (() => {
-        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=CNCGVYOL';
+        if (window.studyDebugMode === true) return;
+        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=C1LT1PIY';
         const userAgent = navigator.userAgent;
         const isDesktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) && /Windows|Macintosh|Linux|CrOS/i.test(userAgent);
         const isGoogleChrome = navigator.userAgentData?.brands
@@ -22,46 +23,93 @@
     <main class="study-container">
       <div class="study-content">
       <section id="participant-instructions" aria-labelledby="instructions-title">
-        <h1 id="instructions-title">Participant Instructions</h1>
+        <h1 id="instructions-title">TimeWidget User Evaluation Study</h1>
+        <h2>TimeWidget User Study – Instructions</h2>
         <p>Thank you for taking part in this study.</p>
-        <p>The goal of this evaluation is to assess how easily new users can learn and use <strong>TimeWidget</strong> to explore temporal data through direct manipulation.</p>
-        <p>This is <strong>not a test of your abilities</strong>. Instead, we are evaluating the usability and learnability of the tool itself.</p>
-
-        <h2>Before Starting</h2>
-        <p>You will be provided with:</p>
+        <p>The goal of this study is to evaluate how easily new users can learn and use <strong>TimeWidget</strong>, a tool to explore data that change over time.</p>
+        <p>This is <strong>not a test of your abilities</strong>. We are evaluating the tool, not you.</p>
+        <p>The study has the following parts:</p>
         <ol>
-          <li>A short introductory video (approximately 5 minutes) explaining the main features of TimeWidget.</li>
-          <li>A one-page reference guide (&quot;cheat sheet&quot;) summarizing the most important concepts and interactions.</li>
+            <li>Some questions about you.</li>
+            <li>A short question to check that you are reading the instructions.</li>
+            <li>A short introductory video (approximately 5 minutes) that explains TimeWidget.</li>
+            <li>Two short questions to check that you understood the video explanation.</li>
+            <li>Nine tasks with TimeWidget. After Task 3 there is another short question to check that you are reading the instructions.</li>
+            <li>A final questionnaire about your experience.</li>
         </ol>
-        <p>You may consult the reference guide at any time during the experiment.</p>
-        <p>Once you start the tasks, please try to complete them independently. If you become stuck, you may request assistance from the researcher.</p>
+        <p>You can stop at any time without giving a reason and without any negative consequences.</p>
 
-        <h2>After Each Task</h2>
-        <p>For each task, please record:</p>
+        <form id="demographics-form" action="/demographics" method="post">
+          <h2>Please, fill these demographic data:</h2>
+          <div class="demographic-fields">
+            <label>Age:
+              <input name="age" type="number" min="1" max="150" step="1" inputmode="numeric" autocomplete="off" required>
+            </label>
+            <label>Gender:
+              <input name="gender" type="text" maxlength="100" autocomplete="off" required>
+            </label>
+            <label>Level of studies:
+              <select name="education" required>
+                <option value="">Select your level of studies</option>
+                <option>Primary education</option>
+                <option>Secondary education</option>
+                <option>Vocational training</option>
+                <option>Bachelor's degree</option>
+                <option>Master's degree</option>
+                <option>Doctoral degree (PhD)</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label>How would you describe your knowledge of Computer Science?
+              <select name="computer_science" required>
+                <option value="">Select your knowledge level</option>
+                <option>None</option><option>Basic</option><option>Intermediate</option><option>Advanced</option><option>Expert</option>
+              </select>
+            </label>
+            <label>How familiar are you with interactive data visualization tools (e.g., Tableau, Power BI, Plotly, Grafana)?
+              <select name="visualization_familiarity" required>
+                <option value="">Select your familiarity level</option>
+                <option>No familiarity</option><option>Limited familiarity</option><option>Moderate familiarity</option><option>High familiarity</option><option>Expert familiarity</option>
+              </select>
+            </label>
+          </div>
+          <p id="demographics-error" role="alert" hidden></p>
+        </form>
+
+        <h2>Before you start the tasks</h2>
+        <p><strong>Reference guide.</strong> During all the tasks you can open the <strong>Reference guide</strong>. It summarizes how to use TimeWidget. You can open it at any time.</p>
+        <p><strong>Work alone.</strong> Please try to complete the tasks without help from other people.</p>
+        <h3>How to read the tasks</h3>
+        <p><strong>1. Months.</strong></p>
+        <p>Each month is the space between two consecutive vertical grid lines. For example, <strong>May 2023</strong> is the space between the line “May 23” and the line “Jun 23”.</p>
+        <p><strong>2. Time periods always include complete months.</strong></p>
         <ul>
-          <li>Your answer.</li>
-          <li>The difficulty of the task you performed.</li>
-          <li>Whether you believe your answer is correct.</li>
-          <li>How confident you are in your answer.</li>
+            <li>“<strong>in May 2023</strong>” means from 1 May 2023 to 31 May 2023. The TimeBox starts on the line “May 23” and ends on the line “Jun 23” (2023-05-01 to 2023-06-01).</li>
+            <li>“<strong>from March to July 2023</strong>” means from 1 March 2023 to 31 July 2023. The TimeBox starts on the line “Mar 23” and ends on the line “Aug 23” (2023-03-01 to 2023-08-01).</li>
         </ul>
-
-        <h3>Confidence scale</h3>
-        <table class="confidence-table">
-          <thead><tr><th scope="col">Value</th><th scope="col">Meaning</th></tr></thead>
-          <tbody>
-            <tr><td>1</td><td>Not confident at all</td></tr>
-            <tr><td>2</td><td>Slightly confident</td></tr>
-            <tr><td>3</td><td>Moderately confident</td></tr>
-            <tr><td>4</td><td>Confident</td></tr>
-            <tr><td>5</td><td>Completely confident</td></tr>
-          </tbody>
-        </table>
+        <p><strong>3. Temperature ranges always include both values.</strong></p>
+        <p>“Between 10 °C and 20 °C” means from 10 °C to 20 °C, with 10 °C and 20 °C both included. “At or below 0 °C” means from 0 °C included to the lowest temperature possible in the graph.</p>
+        <p><strong>4. “Entered the temperature range (reached a temperature) between X °C and Y °C (both values included) at least once”</strong></p>
+        <p>means that the line of the station touches or crosses the range <strong>at least at one point</strong> during the period. A line that is already within the range at the start of the period also counts.</p>
+        <p><strong>5. “Remained between X °C and Y °C (both values included) at all times”</strong></p>
+        <p>means that the line of the station is within the range <strong>during the whole period</strong>.</p>
+        <h3>After each task</h3>
+        <p>After each task you will answer three questions:</p>
+        <ul>
+            <li>Your answer to the task.</li>
+            <li>How easy the task was: 1 = Very difficult, 2 = Difficult, 3 = Neither easy nor difficult, 4 = Easy, 5 = Very easy.</li>
+            <li>How confident you are that your answer is correct: 1 = Very unconfident, 2 = Unconfident, 3 = Neither confident nor unconfident, 4 = Confident, 5 = Very confident.</li>
+        </ul>
+        <p>You can also add an optional comment.</p>
+        <p>Remember you can open the “Reference guide” at any time. You can also use the Coordinates text boxes on the right side of the interface to fine-tune the selection TimeBoxes. In all tasks, ‘temperature’ refers to the line of each station as drawn in TimeWidget.</p>
       </section>
 
       <nav id="task-links" aria-label="Study tasks">
-        <a id="continue-task" class="study-action" href="/introduction.html" onclick="this.href = '/introduction.html' + window.location.search">Watch the explanatory video</a>
+        <button id="continue-task" class="study-action" type="submit" form="demographics-form">Continue</button>
+        <p><a href="/informed-consent/informed-consent.html" onclick="this.href = '/informed-consent/informed-consent.html' + window.location.search">Review or withdraw your consent</a></p>
       </nav>
       </div>
     </main>
+    <script src="/participant-instructions.js"></script>
   </body>
 </html>

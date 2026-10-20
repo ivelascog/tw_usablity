@@ -1,16 +1,8 @@
 import mysql from '@fastify/mysql'
 import fastifyPlugin from 'fastify-plugin'
-import { existsSync } from 'node:fs'
-import { loadEnvFile } from 'node:process'
+import './environment.js'
 import { createConnection } from 'mysql2/promise'
-
-// .env contiene credenciales locales y no debe versionarse. El ejemplo solo
-// se usa como respaldo para facilitar el primer arranque de desarrollo.
-if (existsSync('.env')) {
-    loadEnvFile('.env')
-} else if (existsSync('.env.example')) {
-    loadEnvFile('.env.example')
-}
+import { nextStudyPage } from './study-flow.js'
 
 const schema = `
     CREATE TABLE IF NOT EXISTS study_participants (
@@ -38,6 +30,36 @@ const schema = `
         UNIQUE KEY uq_study_task_attempt (participant_token, task_number),
         CONSTRAINT fk_study_task_attempt_participant FOREIGN KEY (participant_token) REFERENCES study_participants(participant_token) ON DELETE CASCADE,
         INDEX idx_study_task_participant (participant_token, task_number)
+    );
+    CREATE TABLE IF NOT EXISTS study_demographics (
+        participant_token CHAR(36) PRIMARY KEY,
+        age TINYINT UNSIGNED NOT NULL,
+        gender VARCHAR(100) NOT NULL,
+        education VARCHAR(64) NOT NULL,
+        computer_science VARCHAR(32) NOT NULL,
+        visualization_familiarity VARCHAR(32) NOT NULL,
+        submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_study_demographics_participant FOREIGN KEY (participant_token)
+            REFERENCES study_participants(participant_token) ON DELETE CASCADE
+    );
+    CREATE TABLE IF NOT EXISTS study_consents (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        participant_token CHAR(36) NOT NULL,
+        document_version CHAR(64) NOT NULL,
+        decision ENUM('accepted', 'declined') NOT NULL,
+        confirmations JSON NOT NULL,
+        recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_study_consent_participant FOREIGN KEY (participant_token) REFERENCES study_participants(participant_token) ON DELETE CASCADE,
+        INDEX idx_study_consent_participant (participant_token, id)
+    );
+    CREATE TABLE IF NOT EXISTS study_checks (
+        participant_token CHAR(36) NOT NULL,
+        check_key VARCHAR(32) NOT NULL,
+        answer JSON NULL,
+        is_correct BOOLEAN NULL,
+        completed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (participant_token, check_key),
+        CONSTRAINT fk_study_check_participant FOREIGN KEY (participant_token) REFERENCES study_participants(participant_token) ON DELETE CASCADE
     );
     CREATE TABLE IF NOT EXISTS study_task_interactions (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -72,6 +94,18 @@ const questionnaireSchema = `CREATE TABLE IF NOT EXISTS study_final_questionnair
 
 export async function createFinalQuestionnaireTable(mysqlClient) {
     await mysqlClient.query(questionnaireSchema)
+}
+
+export async function getStudyCompletionSeconds(mysqlClient, { participantToken }) {
+    const [rows] = await mysqlClient.execute(
+        `SELECT TIMESTAMPDIFF(SECOND, p.first_seen_at, q.submitted_at) AS total_seconds
+         FROM study_participants p
+         JOIN study_final_questionnaires q ON q.participant_token = p.participant_token
+         WHERE p.participant_token = ?`,
+        [participantToken]
+    )
+    if (!rows.length) throw new Error('The study has not been completed.')
+    return Number(rows[0].total_seconds)
 }
 
 export async function saveFinalQuestionnaire(mysqlClient, { participantToken }, questionnaire) {
@@ -136,7 +170,7 @@ async function ensureDatabase(options, administrativeOptions) {
 
 /** Vacía el esquema del estudio conservando la base y sus permisos. */
 async function resetStudySchema(mysqlClient) {
-    await mysqlClient.query('DROP TABLE IF EXISTS study_final_questionnaires, study_task_interactions, study_task_attempts, study_participants')
+    await mysqlClient.query('DROP TABLE IF EXISTS study_final_questionnaires, study_task_interactions, study_task_attempts, study_demographics, study_checks, study_consents, study_participants')
 }
 
 export const databasePlugin = fastifyPlugin(async function databasePlugin(fastify) {
@@ -157,6 +191,24 @@ export const databasePlugin = fastifyPlugin(async function databasePlugin(fastif
         await createFinalQuestionnaireTable(fastify.mysql)
     })
 })
+
+export async function getDemographics(mysqlClient, { participantToken }) {
+    const [rows] = await mysqlClient.execute(
+        'SELECT age, gender, education, computer_science, visualization_familiarity FROM study_demographics WHERE participant_token = ?',
+        [participantToken]
+    )
+    return rows[0] ?? null
+}
+
+export async function saveDemographics(mysqlClient, { participantToken }, demographics) {
+    const fields = ['age', 'gender', 'education', 'computer_science', 'visualization_familiarity']
+    await mysqlClient.execute(
+        `INSERT INTO study_demographics (participant_token, ${fields.join(', ')})
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE ${fields.map(field => `${field} = VALUES(${field})`).join(', ')}`,
+        [participantToken, ...fields.map(field => demographics[field])]
+    )
+}
 
 export async function createParticipantSession(mysqlClient, { participantToken, prolificPid, studyId, sessionId }) {
     await mysqlClient.execute(
@@ -181,6 +233,22 @@ export async function findParticipantSession(mysqlClient, participantToken) {
     return rows[0]
         ? { participantToken: rows[0].participant_token, prolificPid: rows[0].prolific_pid, studyId: rows[0].study_id, sessionId: rows[0].session_id }
         : null
+}
+
+export async function hasStudyConsent(mysqlClient, { participantToken }) {
+    const [rows] = await mysqlClient.execute(
+        'SELECT decision FROM study_consents WHERE participant_token = ? ORDER BY id DESC LIMIT 1',
+        [participantToken]
+    )
+    return rows[0]?.decision === 'accepted'
+}
+
+export async function saveStudyConsent(mysqlClient, { participantToken }, { version, decision, confirmations }) {
+    await mysqlClient.execute(
+        `INSERT INTO study_consents (participant_token, document_version, decision, confirmations)
+         VALUES (?, ?, ?, ?)`,
+        [participantToken, version, decision, JSON.stringify(confirmations)]
+    )
 }
 
 async function getOrCreateTaskAttempt(mysqlClient, { participantToken, taskNumber }) {
@@ -220,24 +288,96 @@ export async function addTaskInteractions(mysqlClient, participant, { taskNumber
     )
 }
 
+export async function getTaskAnswer(mysqlClient, { participantToken }, taskNumber) {
+    const [rows] = await mysqlClient.execute(
+        `SELECT completion_seconds, response, final_status FROM study_task_attempts
+         WHERE participant_token = ? AND task_number = ? AND completed_at IS NULL AND completion_seconds IS NOT NULL`,
+        [participantToken, taskNumber]
+    )
+    if (!rows[0]) return null
+    const parseJson = value => typeof value === 'string' ? JSON.parse(value) : value
+    const response = parseJson(rows[0].response)
+    return {
+        completionSeconds: rows[0].completion_seconds,
+        answers: Array.isArray(response) ? response : [response],
+        finalResult: parseJson(rows[0].final_status)
+    }
+}
+
+export async function saveTaskAnswer(mysqlClient, participant, { taskNumber, completionSeconds, answers, finalResult, debugMode }) {
+    const taskAttemptId = await getOrCreateTaskAttempt(mysqlClient, { ...participant, taskNumber })
+    await mysqlClient.execute(
+        `UPDATE study_task_attempts
+         SET started_at = DATE_SUB(CURRENT_TIMESTAMP, INTERVAL ? SECOND), completed_at = NULL,
+             completion_seconds = ?, response = ?, final_status = ?,
+             confidence = NULL, difficulty = NULL, believes_correct = NULL, comments = NULL
+         WHERE id = ? AND (completion_seconds IS NULL OR (completed_at IS NOT NULL AND ?))`,
+        [completionSeconds, completionSeconds, JSON.stringify(answers.length === 1 ? answers[0] : answers),
+            JSON.stringify(finalResult), taskAttemptId, debugMode]
+    )
+}
+
 export async function completeTaskAttempt(mysqlClient, participant, {
     taskNumber,
-    completionSeconds,
-    response,
     confidence,
     difficulty,
     believesCorrect,
-    comments,
-    finalStatus
+    comments
 }) {
     const taskAttemptId = await getOrCreateTaskAttempt(mysqlClient, { ...participant, taskNumber })
     await mysqlClient.execute(
         `UPDATE study_task_attempts
-         SET completed_at = CURRENT_TIMESTAMP, completion_seconds = ?, response = ?, confidence = ?,
-             difficulty = ?, believes_correct = ?, comments = ?, final_status = ?
-         WHERE id = ?`,
-        [completionSeconds, JSON.stringify(response), confidence, difficulty, believesCorrect, comments, JSON.stringify(finalStatus), taskAttemptId]
+         SET completed_at = CURRENT_TIMESTAMP, confidence = ?,
+             difficulty = ?, believes_correct = ?, comments = ?
+         WHERE id = ? AND completion_seconds IS NOT NULL AND completed_at IS NULL`,
+        [confidence, difficulty, believesCorrect, comments, taskAttemptId]
     )
+}
+
+export async function saveStudyCheck(mysqlClient, { participantToken }, { key, answer, isCorrect }) {
+    await mysqlClient.execute(
+        `INSERT INTO study_checks (participant_token, check_key, answer, is_correct)
+         VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE check_key = VALUES(check_key)`,
+        [participantToken, key, answer === null ? null : JSON.stringify(answer), isCorrect]
+    )
+}
+
+export async function getComprehensionAttempts(mysqlClient, { participantToken }, key) {
+    const [rows] = await mysqlClient.execute(
+        `SELECT check_key, answer, is_correct FROM study_checks
+         WHERE participant_token = ? AND check_key IN (?, ?) ORDER BY check_key`,
+        [participantToken, `${key}-attempt-1`, `${key}-attempt-2`]
+    )
+    return rows.map(row => {
+        let answer = row.answer
+        if (typeof answer === 'string') {
+            // mysql2 normally decodes JSON; jsonStrings mode returns JSON text.
+            try {
+                answer = JSON.parse(answer)
+            } catch (error) {
+                if (!(error instanceof SyntaxError)) throw error
+                // A plain choice such as "all-stations" is already decoded.
+            }
+        }
+        return { ...row, answer }
+    })
+}
+
+export async function saveComprehensionAttempt(mysqlClient, participant, { key, answer, isCorrect, attempt }) {
+    let attempts = await getComprehensionAttempts(mysqlClient, participant, key)
+    // The numbered unique key makes retries and concurrent submissions idempotent.
+    if (!attempts.some(row => Boolean(row.is_correct)) && attempts.length < 2 && attempt === attempts.length + 1) {
+        await saveStudyCheck(mysqlClient, participant, { key: `${key}-attempt-${attempt}`, answer, isCorrect })
+        attempts = await getComprehensionAttempts(mysqlClient, participant, key)
+    }
+    if (attempts.some(row => Boolean(row.is_correct)) || attempts.length === 2) {
+        const last = attempts.find(row => Boolean(row.is_correct)) ?? attempts.at(-1)
+        await saveStudyCheck(mysqlClient, participant, {
+            key, answer: last.answer,
+            isCorrect: Boolean(last.is_correct)
+        })
+    }
+    return attempts
 }
 
 export async function getStudyTaskProgress(mysqlClient, { participantToken }) {
@@ -253,5 +393,10 @@ export async function getStudyTaskProgress(mysqlClient, { participantToken }) {
     const [questionnaires] = await mysqlClient.execute(
         'SELECT participant_token FROM study_final_questionnaires WHERE participant_token = ?', [participantToken]
     )
-    return { completedTaskNumbers, nextTaskNumber, questionnaireCompleted: questionnaires.length > 0 }
+    const [checks] = await mysqlClient.execute('SELECT check_key, is_correct FROM study_checks WHERE participant_token = ?', [participantToken])
+    const completedChecks = checks.filter(row => !row.check_key.includes('-attempt-') &&
+        !(row.check_key.startsWith('comprehension-') && (row.is_correct === false || row.is_correct === 0)))
+        .map(row => row.check_key)
+    const progress = { completedTaskNumbers, nextTaskNumber, completedChecks, questionnaireCompleted: questionnaires.length > 0 }
+    return { ...progress, nextPage: nextStudyPage(progress) }
 }

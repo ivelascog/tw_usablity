@@ -8,15 +8,19 @@
   --reference-guide-width: clamp(25rem, 36vw, 32rem);
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
-  min-width: 1024px;
+  min-width: 320px;
   margin: 0;
   padding: 3rem 2rem;
   background: linear-gradient(135deg, #f7faff, #eaf2fa);
 }
 
 .study-container {
-  width: var(--study-container-width);
+  width: min(100%, var(--study-container-width));
   margin: auto;
   padding: 2.5rem;
   border: 1px solid #d8e3ef;
@@ -25,11 +29,8 @@ body {
   box-shadow: 0 14px 36px #17203318;
 }
 
-body.reference-guide-open .study-container {
-  box-sizing: border-box;
-  width: min(var(--study-container-width), calc(100vw - var(--reference-guide-width) - 6rem));
-  margin-right: calc(var(--reference-guide-width) + 1.5rem);
-  margin-left: auto;
+body.reference-guide-open {
+  padding-right: calc(var(--reference-guide-width) + 1.5rem);
 }
 
 .study-content {
@@ -122,6 +123,54 @@ body.reference-guide-open .study-container {
   font-weight: 700;
   text-decoration: none;
   transition: background-color 160ms ease, transform 160ms ease;
+}
+
+button.study-action {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.study-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.demographic-fields {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+}
+
+.demographic-fields label {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  color: #34445a;
+  font-weight: 700;
+}
+
+.demographic-fields input,
+.demographic-fields select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #a9b8ca;
+  border-radius: 8px;
+  color: #172033;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.demographic-fields :is(input, select):focus-visible {
+  outline: 3px solid #1769aa66;
+  outline-offset: 2px;
+}
+
+#demographics-error {
+  color: #a62121;
 }
 
 .study-action:hover {
@@ -313,4 +362,45 @@ kbd {
 .hint {
   color: #4b5c72;
   font-size: 0.9rem;
+}
+
+@media (max-width: 1200px) {
+  body.reference-guide-open {
+    padding-right: 2rem;
+  }
+
+  .reference-guide,
+  .reference-guide[open] {
+    position: static;
+    width: 100%;
+    margin: 1rem 0;
+    border: 1px solid #cfddeb;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  .reference-guide-content {
+    height: auto;
+    max-height: 50vh;
+  }
+}
+
+@media (max-width: 640px) {
+  body,
+  body.reference-guide-open {
+    padding: 1rem 0.5rem;
+  }
+
+  .study-container {
+    padding: 1.25rem 1rem;
+  }
+
+  .reference-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .video-frame iframe {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
 }

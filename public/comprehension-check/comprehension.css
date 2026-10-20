@@ -1,0 +1,38 @@
+.study-container {
+  --study-container-width: 1120px;
+}
+
+.study-content figure {
+  margin: 1.5rem 0;
+}
+
+.answer-options {
+  grid-template-columns: 1fr;
+}
+
+.answer-options legend {
+  color: #172033;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.check-exit {
+  margin-top: 1rem;
+}
+
+.study-content .check-error.check-failure {
+  margin: 1.5rem 0;
+  padding: 1.25rem 1.5rem;
+  border: 2px solid #b42318;
+  border-radius: 8px;
+  background: #fff1f0;
+  color: #8a1c13;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.check-failure:focus-visible {
+  outline: 3px solid #b42318;
+  outline-offset: 3px;
+}

@@ -34,11 +34,8 @@ main {
   box-shadow: 0 16px 44px rgb(23 32 51 / 10%);
 }
 
-body.reference-guide-open main {
-  width: min(980px, calc(100vw - var(--reference-guide-width) - 3rem));
-  margin-right: calc(var(--reference-guide-width) + 1.5rem);
-  margin-left: auto;
-  overflow-x: auto;
+body.reference-guide-open {
+  padding-right: calc(var(--reference-guide-width) + 1.5rem);
 }
 
 h1 {
@@ -57,48 +54,17 @@ h1 {
   font-size: 1.05rem;
 }
 
-.debug-task-navigation {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin: 1rem 0;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid #e4ad37;
-  border-radius: 9px;
-  color: #684200;
-  background: #fff8df;
+#task-prompt p {
+  margin: 0.85rem 0;
 }
 
-.debug-task-navigation strong {
-  flex: 0 0 auto;
+#task-prompt :is(ul, ol) {
+  margin: 0.85rem 0;
+  padding-left: 1.75rem;
 }
 
-.debug-task-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.debug-task-links a {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid #d9a12c;
-  border-radius: 6px;
-  color: #654000;
-  background: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.debug-task-links a:hover,
-.debug-task-links a:focus-visible {
-  background: #ffeab0;
-}
-
-.debug-task-links a[aria-current="page"] {
-  border-color: #9a6200;
-  color: #fff;
-  background: #9a6200;
+#task-prompt li + li {
+  margin-top: 0.55rem;
 }
 
 .reference-guide {
@@ -277,17 +243,20 @@ h1 {
   scrollbar-color: #a9b8ca #edf2f7;
 }
 
-/* TimeWidget creates #render and #control as direct children. Keep the
-   visualization on the left and its editing controls in a right sidebar. */
+/* Wrap according to the available workspace width, including the space
+   taken by the reference guide. Keep chart scrolling inside its own panel. */
 #time-widget {
   display: flex !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
   align-items: flex-start;
   gap: 1rem;
 }
 
 #time-widget > #render {
   flex: 0 0 620px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 #time-widget .mainXAxis .tick text {
@@ -296,20 +265,35 @@ h1 {
   transform-origin: 0 0;
 }
 
+#time-widget .mainYAxis .label {
+  text-anchor: start !important;
+  transform: translateY(-20px);
+}
+
 #time-widget > #control {
   display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
+  flex: 1 1 220px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 1rem;
-  min-width: 220px;
+  min-width: min(220px, 100%);
+  max-width: 100%;
   max-height: none;
   overflow-y: visible;
   padding: 0.25rem 0.25rem 0.5rem;
 }
 
+/* In the sidebar panels stack; below the chart they share a row when they fit. */
+#time-widget > #control > div {
+  flex: 1 1 220px;
+  min-width: min(220px, 100%);
+  max-width: 100%;
+}
+
 #time-widget #brushesGroups,
 #time-widget #brushesCoordinates,
-#time-widget #dataGroups {
+#time-widget :is(#dataCategories, #dataGroups) {
   padding: 0.85rem;
   border: 1px solid #dfe7f1;
   border-radius: 8px;
@@ -318,13 +302,13 @@ h1 {
 
 #time-widget #brushesGroups h3,
 #time-widget #brushesCoordinates h3,
-#time-widget #dataGroups h3 {
+#time-widget :is(#dataCategories, #dataGroups) h3 {
   margin: 0 0 0.7rem;
   color: #172033;
   font-size: 0.95rem;
 }
 
-#time-widget #dataGroups .groupData {
+#time-widget :is(#dataCategories, #dataGroups) :is(.categoryData, .groupData) {
   display: flex;
   align-items: center;
   min-height: 2.25rem;
@@ -336,11 +320,11 @@ h1 {
   font-size: 0.875rem;
 }
 
-#time-widget #dataGroups .groupData + .groupData {
+#time-widget :is(#dataCategories, #dataGroups) :is(.categoryData, .groupData) + :is(.categoryData, .groupData) {
   margin-top: 0.45rem;
 }
 
-#time-widget #dataGroups .groupData button {
+#time-widget :is(#dataCategories, #dataGroups) :is(.categoryData, .groupData) button {
   flex: 0 0 auto;
   padding: 0;
   border-radius: 3px;
@@ -428,10 +412,12 @@ h1 {
 .answer-field {
   display: grid;
   gap: 0.45rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
-.answer-field input {
+.answer-field input,
+.answer-field select,
+.answer-field textarea {
   width: 100%;
   padding: 0.7rem 0.8rem;
   border: 1px solid #a9b8ca;
@@ -442,7 +428,31 @@ h1 {
   font-weight: 400;
 }
 
-.answer-field input:focus-visible {
+.answer-field + .answer-field {
+  margin-top: 1rem;
+}
+
+#task-feedback > .answer-field {
+  margin-top: 1.25rem;
+}
+
+.task-answer-list {
+  margin: 0;
+  padding-left: 1.75rem;
+}
+
+.task-answer-list li + li {
+  margin-top: 1rem;
+}
+
+.answer-field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.answer-field input:focus-visible,
+.answer-field select:focus-visible,
+.answer-field textarea:focus-visible {
   border-color: #1769aa;
   outline: 3px solid rgb(23 105 170 / 20%);
   outline-offset: 1px;
@@ -520,7 +530,7 @@ h1 {
   background: #eef6fc;
 }
 
-#finish-task {
+:is(#start-task, #submit-answer, #finish-task) {
   display: block;
   min-width: 10rem;
   margin: 2rem 0 0 auto;
@@ -536,27 +546,53 @@ h1 {
   transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
-#finish-task:hover:not(:disabled) {
+:is(#start-task, #submit-answer, #finish-task):hover:not(:disabled) {
   background: #105a94;
   box-shadow: 0 6px 16px rgb(23 105 170 / 28%);
   transform: translateY(-1px);
 }
 
-#finish-task:focus-visible {
+:is(#start-task, #submit-answer, #finish-task):focus-visible {
   outline: 3px solid rgb(23 105 170 / 28%);
   outline-offset: 3px;
 }
 
-#finish-task:disabled {
+:is(#start-task, #submit-answer, #finish-task):disabled {
   opacity: 0.6;
   cursor: wait;
   box-shadow: none;
+}
+
+/* A docked guide leaves too little working space on smaller windows. */
+@media (max-width: 1200px) {
+  body.reference-guide-open {
+    padding-right: 1.25rem;
+  }
+
+  .reference-guide,
+  .reference-guide[open] {
+    position: static;
+    width: 100%;
+    margin: 1rem 0;
+    border: 1px solid #cfddeb;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  .reference-guide[open] .reference-guide-content {
+    height: auto;
+    max-height: 50vh;
+  }
 }
 
 @media (max-width: 640px) {
   body {
     padding: 0;
     background: #fff;
+  }
+
+  body.reference-guide-open {
+    padding-right: 0;
   }
 
   main {
@@ -584,7 +620,7 @@ h1 {
     margin-top: 1rem;
   }
 
-  #finish-task {
+  :is(#start-task, #submit-answer, #finish-task) {
     width: 100%;
   }
 
@@ -598,7 +634,29 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #finish-task {
+  :is(#start-task, #submit-answer, #finish-task) {
     transition: none;
   }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#task-feedback {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #dfe7f1;
+}
+
+#time-widget[aria-disabled="true"] {
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+
+.answer-field input[readonly],
+.answer-field select:disabled {
+  background: #edf1f6;
+  color: #33445d;
 }

@@ -4,7 +4,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --check src/server.js && node --check src/routes.js && node --check src/database.js"
+    "docker:up": "docker compose --env-file .env.docker up --build -d",
+    "docker:down": "docker compose --env-file .env.docker down",
+    "docker:logs": "docker compose --env-file .env.docker logs -f app",
+    "test": "node --check src/server.js && node --check src/routes.js && node --check src/database.js && node --check public/tasks/task-page.js && node --check public/tasks/task-events.js && node --check public/informed-consent/informed-consent.js && node --test tests/*.test.js"
   },
   "keywords": [],
   "author": "",

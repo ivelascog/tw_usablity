@@ -1,0 +1,31 @@
+<h1 id="task-title">Task 9 – Data categories</h1>
+<div id="task-prompt">
+    <p>The dataset contains two data categories:</p>
+    <ul>
+        <li><strong>Interior Stations</strong></li>
+        <li><strong>Coastal Stations</strong></li>
+    </ul>
+    <p><strong>Part A.</strong> Without selecting anything, look at the two data categories (Interior and Coastal). Visually determine which category contains more weather stations.</p>
+    <p><strong>Part B.</strong> Now select stations that reached temperatures between <strong>10 °C and 15 °C</strong> (inclusive) <strong>at least once</strong> during <strong>July and August 2023</strong>. Determine (just visually) from the selected stations if there are more coastal stations or more interior stations.</p>
+</div>
+
+<template id="task-answers">
+    <label class="answer-field" for="task-answer-0">
+        <span><strong>Part A.</strong> Which category contains more weather stations? <strong>Your Answer</strong> (Interior or Coastal):</span>
+        <select id="task-answer-0" name="answer" required>
+            <option value="">Select a category</option>
+            <option>Coastal Stations</option>
+            <option>Interior Stations</option>
+            <option>Both groups have the same number of stations</option>
+        </select>
+    </label>
+    <label class="answer-field" for="task-answer-1">
+        <span><strong>Part B.</strong> From the selected stations, are there more Coastal or Interior stations? <strong>Your Answer</strong> (Interior or Coastal):</span>
+        <select id="task-answer-1" name="answer" required>
+            <option value="">Select a category</option>
+            <option>Coastal Stations</option>
+            <option>Interior Stations</option>
+            <option>Both groups have the same number of stations</option>
+        </select>
+    </label>
+</template>

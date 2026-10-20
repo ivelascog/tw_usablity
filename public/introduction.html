@@ -7,7 +7,8 @@
     <title>Explanatory Video · TimeWidget</title>
     <script>
       (() => {
-        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=CNCGVYOL';
+        if (window.studyDebugMode === true) return;
+        const incompatibleDeviceUrl = 'https://app.prolific.com/submissions/complete?cc=C1LT1PIY';
         const userAgent = navigator.userAgent;
         const isDesktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) && /Windows|Macintosh|Linux|CrOS/i.test(userAgent);
         const isGoogleChrome = navigator.userAgentData?.brands
@@ -23,7 +24,7 @@
     <main class="study-container">
       <div class="study-content">
       <h1>Explanatory Video</h1>
-      <p>Watch the introductory video before starting the tasks. You may consult the reference guide throughout the experiment.</p>
+      <p>Watch the introductory video before starting the tasks.</p>
       <div class="video-frame">
         <iframe
           id="introduction-video"
@@ -33,14 +34,10 @@
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowfullscreen></iframe>
       </div>
-      <a class="study-action" id="start-task" data-href="/task-1.html" aria-disabled="true">Start task 1</a>
-      <details class="reference-guide" data-reference-guide>
-        <summary>Reference guide</summary>
-        <div class="reference-guide-content cheat-sheet" aria-live="polite">Open the guide to load its contents.</div>
-      </details>
+      <a class="study-action" id="start-task" data-href="/comprehension-check/check-1.html" aria-disabled="true">Continue</a>
+      <p id="video-error" role="alert" hidden></p>
       </div>
     </main>
-    <script src="/reference-guide.js"></script>
     <script>
       (() => {
         const startTask = document.getElementById('start-task');
@@ -48,8 +45,24 @@
         const videoUrl = new URL(video.src);
         videoUrl.searchParams.set('origin', window.location.origin);
         video.src = videoUrl;
-        startTask.addEventListener('click', event => {
-          if (startTask.getAttribute('aria-disabled') === 'true') event.preventDefault();
+        startTask.addEventListener('click', async event => {
+          event.preventDefault();
+          if (startTask.getAttribute('aria-disabled') === 'true') return;
+          startTask.setAttribute('aria-disabled', 'true');
+          const error = document.getElementById('video-error');
+          error.hidden = true;
+          try {
+            const response = await fetch('/study-checks/video', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answer: null })
+            });
+            if (!response.ok) throw new Error('Unable to continue. Please try again.');
+            const result = await response.json();
+            window.location.assign(`${result.nextUrl}${window.location.search}`);
+          } catch (failure) {
+            error.textContent = failure.message;
+            error.hidden = false;
+            startTask.setAttribute('aria-disabled', 'false');
+          }
         });
 
         function enableStartTask() {
@@ -64,7 +77,6 @@
           })
           .then(config => {
             if (config.debugMode !== true) return;
-            startTask.textContent = 'Skip video and start task 1';
             enableStartTask();
           })
           .catch(error => console.error(error));
