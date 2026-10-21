@@ -22,18 +22,18 @@
   <body>
     <main class="study-container">
       <div class="study-content cheat-sheet">
-        <h1>TimeWidget Reference Guide</h1>
-        <p class="lead">Use this guide at any time during the study. A <strong>TimeBox</strong> is the rectangular selection drawn over the chart.</p>
+        <h1>Reference guide (optional)</h1>
+        <p class="lead">Use this guide at any time during the study. A <strong>TimeBox</strong> is the rectangular selection drawn over the chart. Each line on the chart represents one weather station.</p>
 
         <section aria-labelledby="timebox-title">
           <h2 id="timebox-title">Create and edit TimeBoxes</h2>
           <div class="reference-grid">
-            <article><h3>Create</h3><p>Click and drag on an empty area of the chart to draw a new TimeBox.</p></article>
+            <article><h3>Create</h3><p>Click and drag on an empty area of the chart to draw a new TimeBox. The new TimeBox belongs to the active group (see “Work with groups”).</p></article>
             <article><h3>Select</h3><p>Click a TimeBox to select it. Hold <kbd>Shift</kbd> while clicking to select or deselect multiple TimeBoxes.</p></article>
             <article><h3>Move</h3><p>Drag the inside of a selected TimeBox. When several TimeBoxes are selected, they move together.</p></article>
-            <article><h3>Resize</h3><p>Drag an edge or corner handle of a TimeBox to change its time or value range.</p></article>
+            <article><h3>Resize</h3><p>Drag an edge or corner handle of a TimeBox to change its time period or its temperature range.</p></article>
             <article><h3>Delete</h3><p>Select a TimeBox and press <kbd>R</kbd>, <kbd>Backspace</kbd>, or <kbd>Delete</kbd>.</p></article>
-            <article><h3>Edit precisely</h3><p>Use the <strong>Coordinates</strong> panel to type the start and end dates and value limits directly.</p></article>
+            <article><h3>Edit precisely</h3><p>Use the <strong>Coordinates</strong> text boxes on the right side of the interface to type the start and end dates and the temperature limits directly. Use the format shown by default in each field.</p></article>
           </div>
         </section>
 
@@ -42,46 +42,57 @@
           <table class="cheat-table">
             <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
             <tbody>
-              <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Move the selected TimeBox backward or forward in time.</td></tr>
-              <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Move the selected TimeBox to a higher or lower value range.</td></tr>
-              <tr><td><kbd>I</kbd></td><td>Invert the query for the active group.</td></tr>
+              <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Move the selected TimeBox(es) backward or forward in time. If several TimeBoxes are selected, the arrows move them together.</td></tr>
+              <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Move the selected TimeBox(es) to a higher or lower temperature range.</td></tr>
+              <tr><td><kbd>I</kbd></td><td>Select all the TimeBoxes of the group: hold <kbd>Shift</kbd> and click each one. Then press the <kbd>I</kbd> key. Imagine a horizontal line in the middle of the selected TimeBoxes, halfway between the lowest and the highest temperature that they cover together. TimeWidget flips the TimeBoxes upside down around this line, like a mirror. Each TimeBox keeps its months and its height. If the two TimeBoxes have the same height, they simply swap their temperature ranges.</td></tr>
               <tr><td><kbd>+</kbd></td><td>Add a new group.</td></tr>
               <tr><td><kbd>R</kbd>, <kbd>Backspace</kbd>, or <kbd>Delete</kbd></td><td>Remove the selected TimeBox.</td></tr>
             </tbody>
           </table>
-          <p class="hint">Click the chart first so it receives keyboard input.</p>
+          <p class="hint">Keyboard shortcuts only work when the chart has keyboard focus. Click the TimeBox you want to use before pressing a key.</p>
         </section>
 
         <section aria-labelledby="query-title">
-          <h2 id="query-title">Change query options</h2>
+          <h2 id="query-title">Change TimeBox options</h2>
           <p>Right-click a TimeBox to open its options menu.</p>
           <div class="reference-grid">
-            <article><h3>Mode: Intersect</h3><p>Selects series that pass through any part of the TimeBox.</p></article>
-            <article><h3>Mode: Contains</h3><p>Selects series whose relevant values are contained within the TimeBox.</p></article>
-            <article><h3>Aggregation: And</h3><p>A series must satisfy every TimeBox in the group.</p></article>
-            <article><h3>Aggregation: Or</h3><p>A series can satisfy any TimeBox in the group.</p></article>
-            <article><h3>Negate</h3><p>Reverses the result of that TimeBox, selecting series that do not satisfy it.</p></article>
+            <article><h3>Selection mode: Intersects (dashed border)</h3><p>Selects the lines that touch or cross any part of the TimeBox, at least at one point.</p></article>
+            <article><h3>Selection mode: Contains (solid border)</h3><p>Selects the lines that stay inside the TimeBox during the whole time period of the TimeBox.</p></article>
+            <article><h3>Aggregation mode: And</h3><p>A line is selected by the group if it is selected by all the “And” TimeBoxes of the group.</p></article>
+            <article><h3>Aggregation mode: Or</h3><p>A line is also selected by the group if it is selected by at least one “Or” TimeBox of the group, even if it is not selected by the “And” TimeBoxes.</p></article>
+            <article><h3>Negate</h3><p>Reverses the result of that TimeBox: it selects the lines that this TimeBox does not select.</p></article>
           </div>
         </section>
 
         <section aria-labelledby="groups-title">
           <h2 id="groups-title">Work with groups</h2>
           <div class="reference-grid">
-            <article><h3>Choose the active group</h3><p>Click the group color swatch to make that group active for new TimeBoxes.</p></article>
-            <article><h3>Rename a group</h3><p>Edit its name in the Groups panel.</p></article>
-            <article><h3>Show or hide a group</h3><p>Use the checkbox next to its name to toggle its visibility.</p></article>
-            <article><h3>Add or duplicate</h3><p>Use <strong>Add Group</strong> for a blank group or <strong>Duplicate Group</strong> to copy an existing group.</p></article>
-            <article><h3>Remove a group</h3><p>Use the <strong>×</strong> button next to a removable group. Its TimeBoxes are removed with it.</p></article>
+            <article><h3>Choose the active group</h3><p>Click the group color square in the Groups panel on the right to make that group active. New TimeBoxes are added to the active group.</p></article>
+            <article><h3>Rename a group</h3><p>Click its name in the Groups panel and type the new name.</p></article>
+            <article><h3>Show or hide a group</h3><p>Use the checkbox next to its name to show or hide the group.</p></article>
+            <article><h3>Add or duplicate</h3><p>Use <strong>Add Group</strong> for a new, empty group or <strong>Duplicate Group</strong> to copy an existing group with all its TimeBoxes.</p></article>
+            <article><h3>Remove a group</h3><p>Use the red <strong>✗</strong> button next to the group name. Its TimeBoxes are removed with it.</p></article>
+            <article><h3>Number of stations in a group</h3><p>The number in brackets next to each group name is the number of weather stations selected by that group. “Non selected” shows the number of stations that no group selects.</p></article>
+            <article class="reference-wide"><h3>Data categories</h3><p>The data categories are shown below the Groups panel. Each data category has its own color. The number next to each category is fixed: it is the number of stations of that category in the whole dataset, and it does not change when you select lines. When a TimeBox selects lines, each selected line is drawn in the color of its data category. Use these colors to visually compare how many selected lines belong to each category.</p></article>
           </div>
         </section>
 
         <section aria-labelledby="reading-title">
           <h2 id="reading-title">Read the chart</h2>
           <ul>
-            <li>The horizontal axis represents time; the vertical axis represents the measured value.</li>
+            <li>The horizontal axis represents time (months); the vertical axis represents temperature (°C).</li>
             <li>Each line represents one weather station.</li>
-            <li>Selections update the matching station series according to the active group and its TimeBoxes.</li>
-            <li>The colored marker beside a group identifies its TimeBoxes on the chart.</li>
+            <li>The lines selected by a group are drawn in the color of that group.</li>
+            <li>The colored square beside a group corresponds to the color of its TimeBoxes on the chart.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="tasks-title">
+          <h2 id="tasks-title">How to read the tasks</h2>
+          <ul>
+            <li>Each month is the space between two consecutive vertical grid lines.</li>
+            <li>Time periods always include complete months. “From March to July 2023” = from the line “Mar 23” to the line “Aug 23”.</li>
+            <li>Temperature ranges always include both values.</li>
           </ul>
         </section>
       </div>

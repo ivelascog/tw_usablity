@@ -27,6 +27,5 @@
     }
   }
   referenceGuide.addEventListener('toggle', updateReferenceGuide);
-  if (!referenceGuide.closest('[hidden]')) referenceGuide.open = true;
   updateReferenceGuide();
 })();

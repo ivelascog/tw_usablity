@@ -3,7 +3,7 @@
   font-family: Inter, system-ui, sans-serif;
   color: #172033;
   background: #edf3fa;
-  --study-container-width: 880px;
+  --study-container-width: 1000px;
   --study-content-width: 100%;
   --reference-guide-width: clamp(25rem, 36vw, 32rem);
 }
@@ -403,4 +403,13 @@ kbd {
     height: auto;
     aspect-ratio: 16 / 9;
   }
+}
+
+/* Justify study prose and questions across all participant pages. */
+main :is(p, li, dd, legend, label):not(#time-widget *) {
+  text-align: justify;
+}
+
+.reference-grid .reference-wide {
+  grid-column: 1 / -1;
 }

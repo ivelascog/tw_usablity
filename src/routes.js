@@ -89,7 +89,7 @@ function isValidTaskResponse(response, taskNumber) {
         typeof response.comments === 'string' && response.comments.length <= 5000 &&
         Number.isInteger(response.difficulty) && response.difficulty >= 1 && response.difficulty <= 5 &&
         (response.believesCorrect == null || typeof response.believesCorrect === 'boolean') &&
-        Number.isInteger(response.confidence) && response.confidence >= 1 && response.confidence <= 5
+        (response.confidence == null || (Number.isInteger(response.confidence) && response.confidence >= 1 && response.confidence <= 5))
 }
 
 async function routes(fastify) {
@@ -341,6 +341,17 @@ async function routes(fastify) {
         }
         return reply.type('text/html; charset=utf-8').send(await renderTaskPage(taskNumber))
     })
+    fastify.get('/tasks/task-:taskNumber-part-2.html', async (request, reply) => {
+        const taskNumber = taskNumberOrNull(request.params.taskNumber)
+        if (![7, 8, 9].includes(taskNumber)) return reply.code(404).send({ error: 'Task part not found' })
+        const participant = await participantFromSession(fastify, request)
+        if (!participant) return reply.redirect(consentUrl(request))
+        if (!STUDY_DEBUG_MODE) {
+            const progress = await getStudyTaskProgress(fastify.mysql, participant)
+            if (progress.nextPage !== `/tasks/task-${taskNumber}.html`) return reply.redirect(`${progress.nextPage}${new URL(request.url, 'http://localhost').search}`)
+        }
+        return reply.type('text/html; charset=utf-8').send(await renderTaskPage(taskNumber, 2))
+    })
     fastify.get('/data/weather.csv', async (_request, reply) =>
         sendAsset(reply, '../public/data/Weather.csv', 'text/csv; charset=utf-8'))
     fastify.get('/data/weather-with-station-groups.csv', async (_request, reply) =>
@@ -351,6 +362,8 @@ async function routes(fastify) {
         reply.type('application/javascript; charset=utf-8').send(await readFile(new URL('../public/tasks/task-page.js', import.meta.url))))
     fastify.get('/tasks/task-events.js', async (_request, reply) =>
         reply.type('application/javascript; charset=utf-8').send(await readFile(new URL('../public/tasks/task-events.js', import.meta.url))))
+    fastify.get('/tasks/task-widget-state.js', async (_request, reply) =>
+        sendAsset(reply, '../public/tasks/task-widget-state.js', 'application/javascript; charset=utf-8'))
     fastify.get('/reference-guide.js', async (_request, reply) =>
         reply.type('application/javascript; charset=utf-8').send(await readFile(new URL('../public/reference-guide.js', import.meta.url))))
     fastify.get('/tasks/task-page.css', async (_request, reply) =>
@@ -429,7 +442,7 @@ async function routes(fastify) {
         if (!STUDY_DEBUG_MODE && (progress.nextTaskNumber !== taskNumber || progress.nextPage !== `/tasks/task-${taskNumber}.html`)) return reply.code(409).send({ error: 'This task is not unlocked yet' })
         await completeTaskAttempt(fastify.mysql, participant, {
             taskNumber,
-            confidence: response.confidence,
+            confidence: response.confidence ?? null,
             difficulty: response.difficulty,
             believesCorrect: response.believesCorrect ?? null,
             comments: response.comments

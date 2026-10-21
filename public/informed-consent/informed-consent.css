@@ -1,5 +1,5 @@
 .consent-page { min-width: 320px; background: #f4f6f9; padding: 3rem 2rem; }
-.consent-page .study-container { width: min(100%, 1160px); padding: 0; border: 1px solid #dce3eb; border-radius: 16px; box-shadow: 0 8px 32px #17203308; }
+.consent-page .study-container { padding: 0; border: 1px solid #dce3eb; border-radius: 16px; box-shadow: 0 8px 32px #17203308; }
 .consent-header { padding: 3.5rem 4rem 2.5rem; border-bottom: 1px solid #e3e8ee; }
 .consent-header .consent-eyebrow { margin: 0 0 1.25rem; color: #1769aa; font-size: .8rem; font-weight: 700; letter-spacing: .04em; }
 .consent-header h1 { margin: 0; color: #172033; font-size: clamp(2rem, 3.5vw, 2.85rem); font-weight: 650; line-height: 1.15; letter-spacing: -.035em; }

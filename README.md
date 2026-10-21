@@ -152,8 +152,8 @@ Cada `public/tasks/task-N.html` contiene su título, enunciado (párrafos, lista
 y negritas) y los campos de respuesta específicos dentro de
 `<template id="task-answers">`. La estructura común está en
 `public/tasks/shared/task-layout.html`: cabecera, estilos y scripts,
-botón de inicio, guía, contenedor del widget, formulario y preguntas de facilidad,
-confianza y comentarios. `src/task-pages.js` compone ambas partes en
+botón de inicio, guía, contenedor del widget, formulario y preguntas de facilidad
+y comentarios. `src/task-pages.js` compone ambas partes en
 el servidor para entregar un HTML completo al navegador. Los archivos de cada
 tarea son fragmentos; para verlos se debe abrir la ruta de la aplicación.
 
@@ -188,8 +188,8 @@ página conserva el resultado original. El modo debug no redirige a Prolific.
 Cada tarea muestra primero el enunciado y el botón `Start task`. El cronómetro
 empieza al pulsarlo, cuando se muestra TimeWidget. `Submit answer` detiene el
 cronómetro, guarda la respuesta y el estado del gráfico, y bloquea su edición.
-Solo entonces aparecen las preguntas de dificultad, confianza y
-comentarios, junto a `Finish task`. Ese último envío completa la tarea sin
+Solo entonces aparecen las preguntas de dificultad y
+comentarios, junto a `Continue`. Ese último envío completa la tarea sin
 modificar el tiempo registrado. Si falla el guardado de la respuesta, el botón
 permite reintentarlo manteniendo el tiempo detenido. Una recarga después de
 guardar la respuesta recupera las preguntas finales pendientes.
@@ -203,8 +203,9 @@ selección, grupos de TimeBoxes y TimeBoxes seleccionados.
 La tarea 2 evalúa Intersects y la 3, Contains. La tarea 6 guarda tres respuestas:
 el grupo con más estaciones y los recuentos de Group 1 y Group 2, por ejemplo
 `["Group 1", 12, 8]`. La escala guardada en `difficulty` representa facilidad:
-1 = Very difficult y 5 = Very easy. `confidence` va de 1 = Very unconfident a
-5 = Very confident. Los datos anteriores que usaban la escala inversa de
+1 = Very difficult y 5 = Very easy. La pregunta de confianza se ha retirado;
+`confidence` se guarda como NULL en los nuevos envíos y conserva los datos históricos.
+Los datos anteriores que usaban la escala inversa de
 dificultad requieren una interpretación separada; no se convierten al arrancar.
 El campo histórico `without_assistance` del cuestionario final corresponde ahora
 a «I was able to complete the tasks.».

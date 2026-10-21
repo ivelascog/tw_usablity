@@ -1,5 +1,5 @@
 .questionnaire-page { min-width: 0; }
-.questionnaire-page .study-container { box-sizing: border-box; width: min(100%, 1000px); }
+.questionnaire-page .study-container { box-sizing: border-box; }
 #questionnaire-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
 .questionnaire-table-wrapper { overflow-x: auto; }
 .questionnaire-table { min-width: 620px; }

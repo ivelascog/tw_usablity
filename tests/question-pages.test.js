@@ -53,6 +53,7 @@ test('task pages and final questionnaire serve their resources from their folder
     await app.register(routes)
     t.after(() => app.close())
     const pages = Array.from({ length: 9 }, (_, index) => `/tasks/task-${index + 1}.html`)
+    pages.push('/tasks/task-7-part-2.html', '/tasks/task-8-part-2.html', '/tasks/task-9-part-2.html')
     pages.push('/final-questionnaire/final-questionnaire.html')
     for (const url of pages) {
         completedTasks = url.includes('/tasks/') ? Number(url.match(/task-(\d+)/)[1]) - 1 : 9
@@ -65,15 +66,32 @@ test('task pages and final questionnaire serve their resources from their folder
             assert.match(response.body, /<form id="task-response-form">/)
             assert.match(response.body, /data-reference-guide/)
             const number = Number(url.match(/task-(\d+)/)[1])
-            assert.equal([...response.body.matchAll(/name="answer"/g)].length, number === 6 ? 3 : number >= 7 ? 2 : 1)
+            assert.equal([...response.body.matchAll(/name="answer"/g)].length, number === 6 ? 3 : 1)
+            if (number >= 7) {
+                const part = url.includes('-part-2') ? 2 : 1
+                assert.match(response.body, new RegExp(`data-task-part="${part}"`))
+                assert.match(response.body, new RegExp(`id="task-answer-${part - 1}"`))
+                const prompt = response.body.match(/<div id="task-prompt">([\s\S]*?)<\/div>/)[1]
+                if (number === 7) {
+                    assert.equal(prompt.includes('2024'), part === 2)
+                    assert.equal(prompt.includes('Create a climate pattern'), part === 1)
+                } else {
+                    assert.equal(prompt.includes('Part A.'), part === 1)
+                    assert.equal(prompt.includes('Part B.'), part === 2)
+                }
+            }
             assert.equal([...response.body.matchAll(/name="difficulty"/g)].length, 5)
             assert.equal([...response.body.matchAll(/name="confidence"/g)].length, 5)
+            assert.match(response.body, /How confident are you that your answer is correct\?/)
+            assert.match(response.body, /1 = Very unconfident — 5 = Very confident/)
             assert.doesNotMatch(response.body, /name="believesCorrect"/)
             assert.match(response.body, /id="finish-task" type="submit"/)
             assert.doesNotMatch(response.body, /\{\{task-|<template id="task-answers">/)
             assert.equal([...response.body.matchAll(/id="task-title"/g)].length, 1)
             assert.match(response.body, new RegExp(`data-task-number="${number}"`))
-            assert.match(response.body, new RegExp(`<title>Task ${number} – `))
+            const displayNumber = number <= 3 ? number + 3 : number + 4
+            assert.ok(response.body.includes(`<title>Task ${displayNumber} · TimeWidget</title>`))
+            assert.ok(response.body.includes(`<h1 id="task-title">Task ${displayNumber}</h1>`))
         }
         for (const [, asset] of response.body.matchAll(/<(?:link|script|img)\b[^>]*\b(?:href|src)="([^"]+)"/g)) {
             if (asset.startsWith('https://') || asset === '/time-widget.js') continue
@@ -90,4 +108,9 @@ test('task pages and final questionnaire serve their resources from their folder
         assert.equal(result.headers.location, `${newUrl}?PROLIFIC_PID=example`)
     }
     assert.equal((await app.inject('/tasks/task-10.html')).statusCode, 404)
+    assert.equal((await app.inject('/tasks/task-6-part-2.html')).statusCode, 404)
+    completedTasks = 0
+    const lockedPart = await app.inject({ url: '/tasks/task-7-part-2.html', headers: { cookie: 'study_participant_id=participant' } })
+    assert.equal(lockedPart.statusCode, 302)
+    assert.equal(lockedPart.headers.location, '/tasks/task-1.html')
 })

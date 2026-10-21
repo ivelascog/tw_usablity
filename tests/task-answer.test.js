@@ -95,6 +95,15 @@ test('completion accepts ease and confidence without a correctness question', as
     assert.deepEqual(writes.find(write => write.sql.startsWith('UPDATE')).values, [5, 4, null, '', 1])
 })
 
+test('completion accepts ease and comments without confidence', async t => {
+    const { request, writes } = await createApp(t, { completion_seconds: 27, response: 12, final_status: null })
+    const result = await request('/study-tasks/1/complete', {
+        taskResponse: { difficulty: 4, comments: '' }
+    })
+    assert.equal(result.statusCode, 204)
+    assert.deepEqual(writes.find(write => write.sql.startsWith('UPDATE')).values, [null, 4, null, '', 1])
+})
+
 test('feedback cannot overwrite the saved duration, answer, or widget state', async t => {
     const { request, writes } = await createApp(t, { completion_seconds: 27, response: 12, final_status: null })
     const result = await request('/study-tasks/1/complete', {

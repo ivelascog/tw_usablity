@@ -10,7 +10,7 @@
         <main>
             {{task-content}}
             <details class="reference-guide" data-reference-guide>
-                <summary>Reference guide</summary>
+                <summary>Reference guide (optional)</summary>
                 <div class="reference-guide-content" aria-live="polite">Open the guide to load its contents.</div>
             </details>
             <button id="start-task" type="button" disabled>Start task</button>
@@ -38,7 +38,7 @@
                         <fieldset>
                             <legend>How confident are you that your answer is correct?</legend>
                             <p class="scale-help">1 = Very unconfident — 5 = Very confident</p>
-                            <div class="confidence-options">
+                            <div class="rating-options">
                                 <label><input disabled type="radio" name="confidence" value="1" required> <span><strong>1</strong> Very unconfident</span></label>
                                 <label><input disabled type="radio" name="confidence" value="2" required> <span><strong>2</strong> Unconfident</span></label>
                                 <label><input disabled type="radio" name="confidence" value="3" required> <span><strong>3</strong> Neither confident nor unconfident</span></label>
@@ -59,6 +59,7 @@
         <script src="/time-widget.js"></script>
         <script src="/tasks/task-events.js"></script>
         <script src="/reference-guide.js"></script>
-        <script src="/tasks/task-page.js" data-task-number="{{task-number}}"></script>
+        <script src="/tasks/task-widget-state.js"></script>
+        <script src="/tasks/task-page.js" data-task-number="{{task-number}}" data-task-part="{{task-part}}"></script>
     </body>
 </html>

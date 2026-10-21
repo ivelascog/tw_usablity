@@ -12,7 +12,11 @@
 
   const script = document.currentScript;
   const taskNumber = Number(script.dataset.taskNumber);
+  const taskPart = Number(script.dataset.taskPart || 0);
+  const splitTask = taskPart > 0;
+  let continuation = null;
   let startedAt = null;
+  let accumulatedElapsedMs = 0;
   let stoppedElapsedMs = null;
   let submittedAnswers = null;
   let submittedState = null;
@@ -24,6 +28,8 @@
     studyId: params.get('STUDY_ID'),
     sessionId: params.get('SESSION_ID')
   };
+  const continuationKey = `task-continuation:${JSON.stringify([taskNumber, participant])}`;
+  const partUrl = part => `/tasks/task-${taskNumber}${part === 2 ? '-part-2' : ''}.html${window.location.search}`;
   const totalTasks = 9;
   const description = document.getElementById('description');
   const finishButton = document.getElementById('finish-task');
@@ -36,7 +42,32 @@
   const answerInputs = [...responseForm.querySelectorAll('[name="answer"]')];
   const submitAnswerButton = document.getElementById('submit-answer');
   const feedback = document.getElementById('task-feedback');
+  if (taskPart === 1) submitAnswerButton.textContent = 'Continue to part 2';
+  if (taskPart === 2) startButton.textContent = 'Start part 2';
   answerInputs.forEach(input => input.addEventListener('input', () => input.setCustomValidity('')));
+
+  function saveContinuation() {
+    sessionStorage.setItem(continuationKey, JSON.stringify(continuation));
+  }
+
+  function checkpointPartTwo() {
+    if (taskPart !== 2 || !continuation || startedAt === null || answerSaved) return;
+    continuation = {
+      ...continuation,
+      elapsedMs: elapsedMs(),
+      savedAt: Date.now(),
+      partTwoStarted: true,
+      widgetState: widgetState(),
+      secondAnswer: answerInputs[0].value,
+      interactions: interactionHistory,
+      stoppedElapsedMs,
+      submittedAnswers,
+      submittedState
+    };
+    saveContinuation();
+  }
+
+  window.addEventListener('pagehide', checkpointPartTwo);
 
   function taskResponse() {
     const values = new FormData(responseForm);
@@ -52,19 +83,18 @@
       }
       answers.push(answer);
     }
+    const allAnswers = taskPart === 2 ? [continuation.firstAnswer, ...answers] : answers;
     return {
-      answer: taskNumber === 9 ? null : answers[0],
-      answers: submittedAnswers ?? answers,
+      answer: taskNumber === 9 ? null : allAnswers[0],
+      answers: submittedAnswers ?? allAnswers,
       comments: String(values.get('comments') ?? '').trim(),
       difficulty: Number(values.get('difficulty')),
       confidence: Number(values.get('confidence'))
     };
   }
 
-  const referenceGuide = document.querySelector('[data-reference-guide]');
-
   function elapsedMs() {
-    return stoppedElapsedMs ?? (startedAt === null ? 0 : Math.round(performance.now() - startedAt));
+    return stoppedElapsedMs ?? (accumulatedElapsedMs + (startedAt === null ? 0 : Math.round(performance.now() - startedAt)));
   }
 
   async function getProgress() {
@@ -144,7 +174,16 @@
           coordinates: timeBox.coordinates
         }))
     );
-    return { selection: selectionSummary(), brushGroups, selectedTimeBoxes };
+    return {
+      selection: selectionSummary(), brushGroups, selectedTimeBoxes,
+      focusedTimeBoxId: [...(widget?.querySelectorAll('.brush') ?? [])]
+        .find(node => node.style.filter.includes('drop-shadow'))?.__data__?.[0] ?? null,
+      dataCategories: [...(widget?.querySelectorAll('.categoryData') ?? [])].map(node => ({
+        name: node.__data__,
+        isVisible: node.querySelector('button').style.borderColor !== 'transparent'
+      })),
+      nonSelectedVisible: widget?.querySelector('.nonSelectedControl input')?.checked ?? true
+    };
   }
 
   async function post(path, body) {
@@ -203,7 +242,7 @@
       .map(date => [date, d3.utcFormat('%b %y')(date)]);
     description.textContent = '';
 
-    renderWeather = () => {
+    renderWeather = (restoredState = null) => {
       const stationGroupColorScale = () => d3.scaleOrdinal()
         .domain(['Coastal Stations', 'Interior Stations'])
         .range(['#1877b9', '#c77919']);
@@ -224,17 +263,24 @@
         xLabel: 'Date', yLabel: 'Mean temperature (°C)',
         xDomain: [visibleStart, lastVisibleDate],
         xTicks,
+        fmtX: d3.utcFormat('%Y-%m-%d'),
         snapX: { months: 1 }, snapY: 5,
-        width: 620, height,
-        margin: { left: 50, top: 50, bottom: 90, right: 50 },
+        width: 660, height,
+        margin: { left: 50, top: 50, bottom: 90, right: 20 },
         showGrid: true, showGroupMedian: false, hasDetails: false,
         autoUpdate: true,
+        ...(restoredState ? {
+          filters: taskWidgetFilters(restoredState),
+          xDomain: restoredState.selection.extent.x.map(value => new Date(value)),
+          yDomain: restoredState.selection.extent.y
+        } : {}),
         ...groupOptions
       });
       const measurementWidget = createWidget(470, measurementGroupOptions);
       const controlsHeight = Math.max(470, Math.ceil(measurementWidget.querySelector('#control')?.getBoundingClientRect().height || 470));
       widgetTarget.replaceChildren();
       widget = createWidget(controlsHeight, predefinedGroupOptions);
+      restoreTaskWidgetState(widget, restoredState);
       trackTimeWidgetInteractions(widgetTarget, {
         getWidget: () => widget,
         recordInteraction
@@ -244,6 +290,10 @@
 
   function showFeedback() {
     answerSaved = true;
+    if (splitTask) {
+      continuation = { ...continuation, firstAnswer: submittedAnswers[0], interactions: interactionHistory };
+      saveContinuation();
+    }
     submitAnswerButton.hidden = true;
     feedback.hidden = false;
     feedback.querySelectorAll('input, textarea').forEach(input => { input.disabled = false; });
@@ -272,12 +322,35 @@
     if (startedAt === null || submitAnswerButton.disabled || !responseForm.reportValidity()) return;
     const response = taskResponse();
     if (!response) return;
+    if (taskPart === 1) {
+      try {
+        const partOneElapsedMs = elapsedMs();
+        recordInteraction('task_part_submitted', { taskNumber, part: 1, answer: response.answers[0] });
+        continuation = {
+          firstAnswer: response.answers[0],
+          widgetState: widgetState(),
+          elapsedMs: partOneElapsedMs,
+          savedAt: Date.now(),
+          partTwoStarted: false,
+          interactions: interactionHistory
+        };
+        saveContinuation();
+        accumulatedElapsedMs = partOneElapsedMs;
+        startedAt = null;
+        window.location.assign(partUrl(2));
+      } catch (error) {
+        console.error(error);
+        description.textContent = 'Unable to keep your selections for part 2. Please allow browser session storage and retry.';
+      }
+      return;
+    }
     if (stoppedElapsedMs === null) {
       stoppedElapsedMs = elapsedMs();
       submittedAnswers = response.answers;
       submittedState = widgetState();
       freezeTask();
       recordInteraction('task_answer_submitted', { taskNumber, answers: submittedAnswers });
+      if (taskPart === 2) checkpointPartTwo();
     }
     submitAnswerButton.disabled = true;
     try {
@@ -299,11 +372,11 @@
     if (startedAt !== null || !renderWeather) return;
     startButton.hidden = true;
     workspace.hidden = false;
-    referenceGuide.open = true;
     startedAt = performance.now();
     try {
-      renderWeather();
-      recordInteraction('task_started', { taskNumber });
+      renderWeather(taskPart === 2 ? continuation.widgetState : null);
+      recordInteraction(taskPart === 2 ? 'task_part_started' : 'task_started', { taskNumber, ...(taskPart === 2 ? { part: 2 } : {}) });
+      if (taskPart === 2) checkpointPartTwo();
     } catch (error) {
       console.error(error);
       startedAt = null;
@@ -325,6 +398,9 @@
     isLastTask: taskNumber === totalTasks,
     elapsedMs,
     post,
+    onCompleted: () => {
+      if (splitTask) sessionStorage.removeItem(continuationKey);
+    },
     setDescription: text => { description.textContent = text; }
   });
 
@@ -341,18 +417,59 @@
     const savedResponse = await fetch(`/study-tasks/${taskNumber}/answer`);
     if (!savedResponse.ok) throw new Error('Unable to check the saved task response.');
     const { answer: saved } = await savedResponse.json();
+    if (splitTask) continuation = JSON.parse(sessionStorage.getItem(continuationKey) || 'null');
+    if (splitTask && saved && taskPart === 1) {
+      window.location.replace(partUrl(2));
+      return;
+    }
     if (saved) {
       startButton.hidden = true;
       workspace.hidden = false;
-      referenceGuide.open = true;
       stoppedElapsedMs = saved.completionSeconds * 1000;
       submittedAnswers = saved.answers;
       submittedState = saved.finalResult;
-      answerInputs.forEach((input, index) => { input.value = submittedAnswers[index]; });
-      renderWeather();
+      if (taskPart === 2) {
+        continuation = { ...continuation, firstAnswer: submittedAnswers[0] };
+        interactionHistory.push(...(continuation.interactions ?? []));
+      }
+      answerInputs.forEach((input, index) => { input.value = submittedAnswers[taskPart === 2 ? 1 : index]; });
+      renderWeather(taskPart === 2 ? submittedState : null);
       freezeTask();
       showFeedback();
     } else {
+      if (splitTask) {
+        if (taskPart === 1 && continuation) {
+          window.location.replace(partUrl(2));
+          return;
+        }
+        if (taskPart === 2) {
+          if (!continuation) {
+            window.location.replace(partUrl(1));
+            return;
+          }
+          accumulatedElapsedMs = continuation.elapsedMs;
+          interactionHistory.push(...continuation.interactions);
+          answerInputs[0].value = continuation.secondAnswer ?? '';
+          stoppedElapsedMs = continuation.stoppedElapsedMs ?? null;
+          submittedAnswers = continuation.submittedAnswers ?? null;
+          submittedState = continuation.submittedState ?? null;
+          if (continuation.partTwoStarted !== true && stoppedElapsedMs === null) {
+            description.textContent = '';
+            startButton.disabled = false;
+            return;
+          }
+          startButton.hidden = true;
+          workspace.hidden = false;
+          if (stoppedElapsedMs === null) accumulatedElapsedMs += Math.max(0, Date.now() - continuation.savedAt);
+          startedAt = performance.now();
+          renderWeather(continuation.widgetState);
+          if (stoppedElapsedMs !== null) {
+            freezeTask();
+            submitAnswerButton.textContent = 'Retry saving answer';
+          }
+          return;
+        }
+      }
       description.textContent = '';
       startButton.disabled = false;
     }

@@ -1,15 +1,17 @@
-main {
-  width: min(100%, 1120px);
+.time-widget-figure {
+  cursor: not-allowed;
+}
+
+/* Keep hover on the wrapper: inert widget descendants cannot receive it. */
+.time-widget-figure #time-widget,
+.time-widget-figure #time-widget * {
+  pointer-events: none;
 }
 
 .example-description {
   margin: 1rem 0 1.5rem;
   color: #33445d;
   font-size: 1.05rem;
-}
-
-#time-widget > #render {
-  flex-basis: 720px;
 }
 
 #time-widget .mainYAxis .label {

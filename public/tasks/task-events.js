@@ -273,6 +273,7 @@
     isLastTask,
     elapsedMs,
     post,
+    onCompleted = () => {},
     setDescription
   }) {
     let finished = false;
@@ -294,6 +295,7 @@
           taskResponse
         });
         if (!saved) throw new Error('Unable to save the task.');
+        onCompleted();
         finished = true;
         setDescription(isLastTask
           ? 'Task completed. Moving to the final questionnaire…'

@@ -3,25 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Attention check 2 · TimeWidget</title>
+  <title>Task 7 · TimeWidget</title>
   <link rel="stylesheet" href="../tasks/task-page.css">
   <link rel="stylesheet" href="./examples.css">
   <link rel="stylesheet" href="/study-checks.css">
 </head>
 <body data-example="intersects">
   <main>
-    <h1>Attention check 2</h1>
-    <details class="reference-guide" data-reference-guide open>
-      <summary>Reference guide</summary>
+    <h1>Task 7</h1>
+    <details class="reference-guide" data-reference-guide>
+      <summary>Reference guide (optional)</summary>
       <div class="reference-guide-content" aria-live="polite">Loading reference guide…</div>
     </details>
-    <p class="example-description">In the figure, we can observe the group 2 (in orange) formed by the selection of the orange box that appears. If you look closely, the box has the selection mode “Intersects” (dashed borders), which means it selects all the lines that entered the temperature range selected by the box (between 0 and 30ºC) at least once during those months. Looking to the right, the group represented by the orange box — that is, Group 2 — indicates (in brackets) that 15 lines, i.e., 15 weather stations, have been selected.</p>
+    <p class="example-description">This figure shows <strong>Group 2</strong> (orange). Group 2 is formed by the weather stations selected by the <strong>orange TimeBox</strong>.</p>
+    <p class="example-description">The orange TimeBox has <strong>dashed borders</strong>. Dashed borders mean that the selection mode is <strong>“Intersects”</strong>. A TimeBox with <strong>solid borders</strong> has the selection mode <strong>“Contains”</strong>. In “Intersects” mode, the TimeBox selects all the weather stations that <strong>entered the temperature range</strong> (reached a temperature) <strong>between 0 °C and 30 °C</strong> (both values included) <strong>at least once from March to July 2023</strong>.</p>
+    <p class="example-description">In the panel on the right of the interface, the entry for <strong>Group 2</strong> shows the number <strong>15</strong> in brackets. This means that Group 2 contains <strong>15 weather stations</strong>.</p>
 
-    <div id="time-widget" aria-label="Interactive TimeWidget example"></div>
+    <div class="time-widget-figure">
+      <div id="time-widget" aria-label="TimeWidget example (read-only)"></div>
+    </div>
     <p id="example-error" role="alert" hidden></p>
 
     <form data-study-check="attention-2">
-    <p class="question" id="selection-question">What selection mode does the box have?</p>
+    <p class="question" id="selection-question"><strong>What is the selection mode of the orange TimeBox?</strong></p>
     <fieldset class="answer-options" aria-labelledby="selection-question">
       <legend>Answer options</legend>
       <label><input type="radio" required name="selection-mode" value="and"> <span>Aggregation mode: “And”</span></label>

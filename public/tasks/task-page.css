@@ -3,6 +3,7 @@
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #172033;
   background: #eef3f9;
+  --study-container-width: 1000px;
   --reference-guide-width: clamp(25rem, 36vw, 32rem);
   font-synthesis: none;
 }
@@ -23,8 +24,9 @@ body {
   line-height: 1.5;
 }
 
-main {
-  width: min(100%, 980px);
+main,
+main.study-container {
+  width: min(100%, var(--study-container-width));
   margin: 0 auto;
   padding: clamp(1.25rem, 3vw, 2rem);
   overflow: hidden;
@@ -46,6 +48,19 @@ h1 {
   letter-spacing: -0.025em;
 }
 
+.task-part {
+  display: inline-flex;
+  align-items: center;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  color: #fff;
+  background: #1769aa;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 #task-prompt {
   width: 100%;
   max-width: none;
@@ -65,6 +80,41 @@ h1 {
 
 #task-prompt li + li {
   margin-top: 0.55rem;
+}
+
+.previous-task-part {
+  margin: 1rem 0;
+  border: 1px solid #d5dde7;
+  border-left: 4px solid #94a3b8;
+  border-radius: 8px;
+  color: #526075;
+  background: #f4f6f8;
+  font-size: 0.95rem;
+}
+
+.previous-task-part summary {
+  padding: 0.65rem 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.previous-task-part summary:focus-visible {
+  outline: 3px solid rgb(23 105 170 / 28%);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.previous-task-prompt {
+  padding: 0 0.85rem 0.5rem;
+  border-top: 1px solid #d5dde7;
+}
+
+.previous-task-prompt :is(ul, ol) {
+  padding-left: 1.5rem;
+}
+
+.previous-task-prompt li + li {
+  margin-top: 0.4rem;
 }
 
 .reference-guide {
@@ -249,11 +299,11 @@ h1 {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: flex-start;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 #time-widget > #render {
-  flex: 0 0 620px;
+  flex: 0 0 660px;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
@@ -595,7 +645,8 @@ h1 {
     padding-right: 0;
   }
 
-  main {
+  main,
+  main.study-container {
     padding: 1.25rem 1rem;
     border: 0;
     border-radius: 0;
@@ -659,4 +710,13 @@ h1 {
 .answer-field select:disabled {
   background: #edf1f6;
   color: #33445d;
+}
+
+/* Justify study prose and questions across all participant pages. */
+main :is(p, li, dd, legend, label):not(#time-widget *) {
+  text-align: justify;
+}
+
+.reference-grid .reference-wide {
+  grid-column: 1 / -1;
 }

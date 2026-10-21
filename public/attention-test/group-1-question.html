@@ -3,21 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Attention check 1 · TimeWidget</title>
+  <title>Task 1 · TimeWidget</title>
   <link rel="stylesheet" href="../tasks/task-page.css">
   <link rel="stylesheet" href="./examples.css">
   <link rel="stylesheet" href="/study-checks.css">
 </head>
 <body data-example="groups">
   <main>
-    <h1>Attention check 1</h1>
-    <p class="example-description">This graph represents the TimeWidget interface, where the Y-axis shows temperatures and the X-axis shows the different months. We can observe three lines, where each line represents a weather station. The first two lines, in blue, indicate that these two stations belong to Group 1. The third line, in red, indicates that this station belongs to Group 2.</p>
+    <h1>Task 1</h1>
+    <p class="example-description">This figure shows the TimeWidget interface. The Y-axis shows temperatures and the X-axis shows months. The figure contains three lines. Each line represents one weather station.</p>
+    <p class="example-description">The <strong>blue rectangle</strong> is a TimeBox. It selects the weather stations that <strong>entered the temperature range</strong> (reached a temperature) <strong>between 13 °C and 20 °C</strong> (both values included) <strong>at least once in May 2023</strong>. The two blue lines are the stations selected by this TimeBox. Therefore, <strong>Group 1</strong> (blue) contains <strong>2 weather stations</strong>.</p>
+    <p class="example-description">The <strong>red rectangle</strong> is another TimeBox. It selects the weather stations that <strong>entered the temperature range</strong> (reached a temperature) <strong>between 26 °C and 30 °C</strong> (both values included) <strong>at least once</strong> in the same period, <strong>in May 2023</strong>. Only one station meets this condition. Therefore, <strong>Group 2</strong> (red) contains <strong>1 weather station</strong>.</p>
 
-    <div id="time-widget" aria-label="Interactive TimeWidget example"></div>
+    <div class="time-widget-figure">
+      <div id="time-widget" aria-label="TimeWidget example (read-only)"></div>
+    </div>
     <p id="example-error" role="alert" hidden></p>
 
     <form data-study-check="attention-1">
-    <p class="question" id="group-question">How many weather stations belong to Group 1?</p>
+    <p class="question" id="group-question"><strong>How many weather stations does Group 1 contain?</strong></p>
     <fieldset class="answer-options" aria-labelledby="group-question">
       <legend>Answer options</legend>
       <label><input type="radio" required name="station-count" value="0"> <span>None</span></label>

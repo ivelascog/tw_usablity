@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Comprehension check 1 · TimeWidget</title>
+  <title>Task 2 · TimeWidget</title>
   <link rel="stylesheet" href="/study-page.css">
   <link rel="stylesheet" href="/tasks/task-page.css">
   <link rel="stylesheet" href="/attention-test/examples.css">
@@ -12,19 +12,20 @@
 </head>
 <body data-comprehension-figure="1">
   <main class="study-container"><div class="study-content">
-    <h1>Comprehension check 1</h1>
+    <h1>Task 2</h1>
     <details class="reference-guide" data-reference-guide open>
-      <summary>Reference guide</summary>
+      <summary>Reference guide (optional)</summary>
       <div class="reference-guide-content" aria-live="polite">Loading reference guide…</div>
     </details>
     <p>You have <strong>two attempts</strong> to answer this question. If you are not sure, <strong>re-read the key information below</strong> before you answer.</p>
     <h2>Key information</h2>
     <ul>
       <li>A <strong>TimeBox</strong> is the rectangle drawn over the chart. Each line represents one weather station.</li>
-      <li>A TimeBox with <strong>dashed borders</strong> has the selection mode <strong>“Intersects”</strong>. It selects the lines that <strong>touch or cross any part of the TimeBox, at least at one point</strong>.</li>
-      <li>A TimeBox with <strong>solid borders</strong> has the selection mode <strong>“Contains”</strong>. It selects the lines that <strong>stay inside the TimeBox during the whole time period of the TimeBox</strong>.</li>
+      <li>A TimeBox with <strong>dashed borders</strong> has the selection mode <strong>“Intersects”</strong>. It selects the lines that <strong>reached (entered) the temperature range</strong> of the TimeBox, <strong>at least once</strong> during the period of the TimeBox
+        In the chart, these lines <strong>touch or cross</strong> the TimeBox.</li>
+      <li>A TimeBox with <strong>solid borders</strong> has the selection mode <strong>“Contains”</strong>. It selects the lines that <strong>remained within the TimeBox during the whole time period of the TimeBox</strong>.</li>
     </ul>
-    <figure aria-label="TimeWidget Intersects selection example">
+    <figure class="time-widget-figure" aria-label="TimeWidget Intersects selection example">
       <div id="time-widget" inert></div>
       <p id="example-error" role="alert" hidden></p>
     </figure>
@@ -34,7 +35,7 @@
         <legend>Which weather stations does this TimeBox select?</legend>
         <label><input type="radio" name="comprehension-answer" value="all-stations" required> <span>All the weather stations in the dataset.</span></label>
         <label><input type="radio" name="comprehension-answer" value="whole-period" required> <span>Only the weather stations whose line stays inside the TimeBox during the whole time period of the TimeBox.</span></label>
-        <label><input type="radio" name="comprehension-answer" value="touches-or-crosses" required> <span>The weather stations whose line touches or crosses any part of the TimeBox, at least at one point.</span></label>
+        <label><input type="radio" name="comprehension-answer" value="touches-or-crosses" required> <span>The weather stations whose line reached (entered) the temperature range of the TimeBox at least once during the period of the TimeBox.</span></label>
         <label><input type="radio" name="comprehension-answer" value="never-touches" required> <span>Only the weather stations whose line never touches the TimeBox.</span></label>
       </fieldset>
       <p class="check-error" role="alert" hidden></p>
