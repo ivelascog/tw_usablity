@@ -5,6 +5,7 @@
 .questionnaire-table { min-width: 620px; }
 .questionnaire-table thead th:not(:first-child),
 .questionnaire-table td { width: 3rem; padding: .35rem; text-align: center; }
+.rating-endpoint { display: block; min-width: 4.5rem; margin-top: .35rem; font-size: .75rem; font-weight: 400; line-height: 1.3; }
 .questionnaire-table tbody th { padding: 1rem; color: #29394e; background: transparent; font-weight: 400; line-height: 1.5; }
 .questionnaire-table tbody tr:last-child th { border-bottom: 0; }
 .agreement-option { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border-radius: 6px; cursor: pointer; }

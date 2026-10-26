@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import Fastify from 'fastify'
+import { readFile } from 'node:fs/promises'
+import { runInNewContext } from 'node:vm'
 
 process.env.STUDY_DEBUG_MODE = 'false'
 const { default: routes } = await import('../src/routes.js')
@@ -57,3 +59,39 @@ for (const [seconds, code] of [[1199, 'CS6GOTW0'], [1200, 'CIIULKB9'], [1201, 'C
         assert.equal(revisit.headers.location, completionUrl)
     })
 }
+
+
+test('Finish saves the questionnaire and navigates to the Prolific completion URL', async () => {
+    const source = await readFile(new URL('../public/final-questionnaire/final-questionnaire.js', import.meta.url), 'utf8')
+    const nodes = new Map()
+    for (const id of ['final-questionnaire-form', 'questionnaire-fields', 'questionnaire-saving', 'questionnaire-saved', 'questionnaire-error']) {
+        nodes.set(id, { hidden: true, disabled: false })
+    }
+    const form = nodes.get('final-questionnaire-form')
+    let submit
+    Object.assign(form, {
+        action: '/final-questionnaire', method: 'post', reportValidity: () => true,
+        addEventListener(event, handler) { assert.equal(event, 'submit'); submit = handler },
+        querySelectorAll: () => Object.entries(questionnaire).filter(([, value]) => typeof value === 'number').map(([name, value]) => ({ name, value: String(value) }))
+    })
+    for (const code of ['CS6GOTW0', 'CIIULKB9']) {
+        nodes.get('questionnaire-fields').disabled = false
+        const completionUrl = 'https://app.prolific.com/submissions/complete?cc=' + code
+        let destination
+        let payload
+        runInNewContext(source, {
+            document: { getElementById: id => nodes.get(id) },
+            FormData: class { [Symbol.iterator]() { return Object.entries(questionnaire)[Symbol.iterator]() } },
+            async fetch(url, options) {
+                assert.equal(url, '/final-questionnaire')
+                payload = JSON.parse(options.body)
+                return { ok: true, json: async () => ({ completionUrl }) }
+            },
+            window: { location: { replace(url) { destination = url } } }
+        })
+        await submit({ preventDefault() {} })
+        assert.deepEqual(payload, questionnaire)
+        assert.equal(destination, completionUrl)
+        assert.equal(nodes.get('questionnaire-error').hidden, true)
+    }
+})

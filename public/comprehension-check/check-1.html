@@ -21,9 +21,8 @@
     <h2>Key information</h2>
     <ul>
       <li>A <strong>TimeBox</strong> is the rectangle drawn over the chart. Each line represents one weather station.</li>
-      <li>A TimeBox with <strong>dashed borders</strong> has the selection mode <strong>“Intersects”</strong>. It selects the lines that <strong>reached (entered) the temperature range</strong> of the TimeBox, <strong>at least once</strong> during the period of the TimeBox
-        In the chart, these lines <strong>touch or cross</strong> the TimeBox.</li>
-      <li>A TimeBox with <strong>solid borders</strong> has the selection mode <strong>“Contains”</strong>. It selects the lines that <strong>remained within the TimeBox during the whole time period of the TimeBox</strong>.</li>
+      <li>A TimeBox with <strong>dashed borders</strong> has the selection mode <strong>“Intersects”</strong>. It selects the lines that <strong>reached (entered) the temperature range</strong> of the TimeBox <strong>at least once</strong> during the period of the TimeBox. In the chart, these lines <strong>touch or cross</strong> the TimeBox.</li>
+      <li>A TimeBox with <strong>solid borders</strong> has the selection mode <strong>“Contains”</strong>. It selects the lines that <strong>remained within the temperature range of the TimeBox at all times during the entire period of the TimeBox</strong>. In the chart, these lines stay inside the TimeBox from its left side to its right side.</li>
     </ul>
     <figure class="time-widget-figure" aria-label="TimeWidget Intersects selection example">
       <div id="time-widget" inert></div>
@@ -34,9 +33,9 @@
       <fieldset class="answer-options">
         <legend>Which weather stations does this TimeBox select?</legend>
         <label><input type="radio" name="comprehension-answer" value="all-stations" required> <span>All the weather stations in the dataset.</span></label>
-        <label><input type="radio" name="comprehension-answer" value="whole-period" required> <span>Only the weather stations whose line stays inside the TimeBox during the whole time period of the TimeBox.</span></label>
+        <label><input type="radio" name="comprehension-answer" value="whole-period" required> <span>Only the weather stations whose line remained within the temperature range of the TimeBox at all times during the entire period of the TimeBox.</span></label>
         <label><input type="radio" name="comprehension-answer" value="touches-or-crosses" required> <span>The weather stations whose line reached (entered) the temperature range of the TimeBox at least once during the period of the TimeBox.</span></label>
-        <label><input type="radio" name="comprehension-answer" value="never-touches" required> <span>Only the weather stations whose line never touches the TimeBox.</span></label>
+        <label><input type="radio" name="comprehension-answer" value="never-touches" required> <span>Only the weather stations whose line never touches or crosses the TimeBox.</span></label>
       </fieldset>
       <p class="check-error" role="alert" hidden></p>
       <button class="study-action" type="submit" disabled>Continue</button>

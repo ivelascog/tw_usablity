@@ -74,7 +74,7 @@ async function sendAsset(reply, file, type) {
 
 function isValidTaskAnswers(answers, taskNumber) {
     const validCount = value => Number.isInteger(value) && value >= 0 && value <= MAX_TASK_ANSWER
-    const groupChoices = ['Coastal Stations', 'Interior Stations', 'Both groups have the same number of stations']
+    const groupChoices = ['Interior Stations', 'Coastal Stations', 'Both categories have the same number of stations']
     if (taskNumber === 6) return Array.isArray(answers) && answers.length === 3 &&
         ['Group 1', 'Group 2', 'Both groups have the same number of stations'].includes(answers[0]) &&
         answers.slice(1).every(validCount)

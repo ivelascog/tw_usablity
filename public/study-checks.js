@@ -21,7 +21,7 @@
     if (result.failed) {
       form.querySelector('fieldset').disabled = true;
       button.hidden = true;
-      error.textContent = 'You have used both attempts. Please close this survey and click “Cancel participation” in Prolific.';
+      error.textContent = 'You have used both attempts. Please close the study window and click “Return submission” or “Cancel participation” on Prolific.';
       error.className = 'check-error check-failure';
       error.hidden = false;
       error.tabIndex = -1;

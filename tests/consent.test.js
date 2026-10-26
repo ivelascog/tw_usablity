@@ -62,7 +62,7 @@ test('the consent page and downloadable copy contain the revised information and
     for (const content of [
         'Evaluation of the Usability of TimeWidget for the Exploration of Temporal Data',
         'Dr. Sofía Bayona Beriso', 'sofia.bayona@urjc.es',
-        'European Regulation 679/2016', 'Organic Law 3/2018',
+        'Regulation (EU) 2016/679 of 27 April 2016 (General Data Protection Regulation)', 'Organic Law 3/2018',
         'Spanish Data Protection Agency', 'Data Protection Officer',
         'two years after the completion of the study'
     ]) {
@@ -86,7 +86,7 @@ test('the consent page and downloadable copy contain the revised information and
     assert.doesNotMatch(page.body, /Full name of|Inon of of|by means of my signature|name of the participant/)
     const ids = new Set([...page.body.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]))
     for (const match of page.body.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(match[1]), match[1])
-    assert.ok(text.includes('c/Tulipán s/n 28233 Móstoles'))
+    assert.ok(text.includes('c/Tulipán s/n 28933 Móstoles'))
 })
 
 test('the first page redirects incompatible devices and browsers to Prolific', async t => {

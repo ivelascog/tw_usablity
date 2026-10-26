@@ -33,13 +33,13 @@
             <li>Some questions about you.</li>
             <li>A short question to check that you are reading the instructions.</li>
             <li>A short introductory video (approximately 5 minutes) that explains TimeWidget.</li>
-            <li>Thirteen  tasks with TimeWidget, with two attention checks and two comprehension checks interspersed between the tasks.</li>
+            <li>Thirteen short steps with TimeWidget: nine tasks and four short questions to check your attention and understanding.</li>
             <li>A final questionnaire about your experience.</li>
         </ol>
         <p>You can stop at any time without giving a reason and without any negative consequences.</p>
 
         <form id="demographics-form" action="/demographics" method="post">
-          <h2>Please, fill these demographic data:</h2>
+          <h2>Please fill in the following information:</h2>
           <div class="demographic-fields">
             <label>Age:
               <input name="age" type="number" min="1" max="150" step="1" inputmode="numeric" autocomplete="off" required>
@@ -47,9 +47,9 @@
             <label>Gender:
               <input name="gender" type="text" maxlength="100" autocomplete="off" required>
             </label>
-            <label>Level of studies:
+            <label>Highest level of education completed:
               <select name="education" required>
-                <option value="">Select your level of studies</option>
+                <option value="">Select your highest level of education completed</option>
                 <option>Primary education</option>
                 <option>Secondary education</option>
                 <option>Vocational training</option>
@@ -76,22 +76,20 @@
         </form>
 
         <h2>Before you start the tasks</h2>
-        <p><strong>Reference guide.</strong> During all the tasks you can open the <strong>Reference guide</strong>. It summarizes how to use TimeWidget. You can open it at any time.</p>
         <p><strong>Work alone.</strong> Please try to complete the tasks without help from other people.</p>
+        <p><strong>Time.</strong> There is no time limit, but we record the time you spend on each task. Please complete each task without long pauses.</p>
         <h3>How to read the tasks</h3>
-        <p><strong>1. Months.</strong></p>
+        <p><strong>Months.</strong></p>
         <p>Each month is the space between two consecutive vertical grid lines. For example, <strong>May 2023</strong> is the space between the line “May 23” and the line “Jun 23”.</p>
-        <p><strong>2. Time periods always include complete months.</strong></p>
+        <p><strong>Time periods always include complete months.</strong></p>
         <ul>
-            <li>“<strong>in May 2023</strong>” means from 1 May 2023 to 31 May 2023. The TimeBox starts on the line “May 23” and ends on the line “Jun 23” (2023-05-01 to 2023-06-01).</li>
-            <li>“<strong>from March to July 2023</strong>” means from 1 March 2023 to 31 July 2023. The TimeBox starts on the line “Mar 23” and ends on the line “Aug 23” (2023-03-01 to 2023-08-01).</li>
+            <li>“<strong>in May 2023</strong>” means from 1 May 2023 to 31 May 2023. The TimeBox starts on the line “May 23” and ends on the line “Jun 23”. In the Coordinates boxes, this is from 1 May 2023 to 1 June 2023.</li>
+            <li>“<strong>from March to July 2023</strong>” means from 1 March 2023 to 31 July 2023. The TimeBox starts on the line “Mar 23” and ends on the line “Aug 23”. In the Coordinates boxes, this is from 1 March 2023 to 1 August 2023.</li>
         </ul>
-        <p><strong>3. Temperature ranges always include both values.</strong></p>
-        <p>“Between 10 °C and 20 °C” means from 10 °C to 20 °C, with 10 °C and 20 °C both included. “At or below 0 °C” means from 0 °C included to the lowest temperature possible in the graph.</p>
-        <p><strong>4.</strong> If a task asks to make a selection of weather stations that <strong>“entered the temperature range (reached a temperature) between X °C and Y °C (both values included) at least once”</strong>
-        means that the line of the station touches or crosses the range <strong>at least at one point</strong> during the period. A line that is already within the range at the start of the period also counts.</p>
-        <p><strong>5.</strong> If a task asks to make a selection of weather stations that <strong>“remained between X °C and Y °C (both values included) at all times”</strong>
-        means that the line of the station is within the range <strong>during the whole period</strong>.</p>
+        <p><strong>Temperature ranges always include both values.</strong></p>
+        <p>“Between 10 °C and 20 °C” means from 10 °C to 20 °C, with 10 °C and 20 °C both included. “At or below 0 °C” means from 0 °C included to the lowest temperature possible in the graph. “At or above 30 °C” means from 30 °C included to the highest temperature possible in the graph.</p>
+        <p>When a task says that a weather station <strong>“reached (entered the temperature range) between X °C and Y °C (inclusive) at least once”</strong> during a period, it means that the line of the station touches or crosses that temperature range <strong>at least at one point</strong> during that period. A line that is already within the range at the start of the period also counts.</p>
+        <p>When a task says that a weather station <strong>“remained within the range between X °C and Y °C (inclusive) at all times”</strong> during a period, it means that the line of the station is within that temperature range <strong>during the whole period</strong>.</p>
         <h3>After each task</h3>
         <p>After each task you will answer three questions:</p>
         <ul>
@@ -100,7 +98,7 @@
             <li>How confident you are that your answer is correct: 1 = Very unconfident, 2 = Unconfident, 3 = Neither confident nor unconfident, 4 = Confident, 5 = Very confident.</li>
         </ul>
         <p>You can also add an optional comment.</p>
-        <p>Remember you can open the “Reference guide” at any time. You can also use the Coordinates text boxes on the right side of the interface to fine-tune the selection TimeBoxes. In all tasks, ‘temperature’ refers to the line of each station as drawn in TimeWidget.</p>
+        <p>You can open the Reference guide at any time by clicking the “Reference guide (optional)” button at the top right of the screen. The guide is the same in all the tasks. Reading it is optional: use it only when you need to check something. You can also use the Coordinates text boxes on the right side of the interface to fine-tune the TimeBoxes. In all tasks, “temperature” refers to the line of each station as drawn in TimeWidget.</p>
       </section>
 
       <nav id="task-links" aria-label="Study tasks">
