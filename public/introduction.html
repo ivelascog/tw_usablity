@@ -19,6 +19,7 @@
       })();
     </script>
     <link rel="stylesheet" href="/study-page.css">
+    <script src="/video-chapters.js" defer></script>
   </head>
   <body>
     <main class="study-container">
@@ -26,13 +27,17 @@
       <h1>Introductory video</h1>
       <p>Watch the introductory video before starting the tasks.</p>
       <div class="video-frame">
-        <iframe
+        <video
           id="introduction-video"
-          src="https://www.youtube-nocookie.com/embed/xvFZjo5PgG0?rel=0&amp;enablejsapi=1"
+          src="/media/introduction-1080p.mp4"
           title="TimeWidget explanatory video"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen></iframe>
+          controls
+          preload="metadata"
+          playsinline>
+          <track kind="chapters" src="/media/introduction-1080p.chapters.vtt" srclang="en" label="Chapters" default>
+          Your browser does not support HTML video.
+        </video>
+        <nav class="video-chapters" aria-label="Video chapters" hidden></nav>
       </div>
       <a class="study-action" id="start-task" data-href="/comprehension-check/check-1.html" aria-disabled="true">Continue</a>
       <p id="video-error" role="alert" hidden></p>
@@ -42,9 +47,6 @@
       (() => {
         const startTask = document.getElementById('start-task');
         const video = document.getElementById('introduction-video');
-        const videoUrl = new URL(video.src);
-        videoUrl.searchParams.set('origin', window.location.origin);
-        video.src = videoUrl;
         startTask.addEventListener('click', async event => {
           event.preventDefault();
           if (startTask.getAttribute('aria-disabled') === 'true') return;
@@ -81,20 +83,7 @@
           })
           .catch(error => console.error(error));
 
-        window.onYouTubeIframeAPIReady = () => {
-          new YT.Player('introduction-video', {
-            events: {
-              onStateChange(event) {
-                if (event.data !== YT.PlayerState.ENDED) return;
-                enableStartTask();
-              }
-            }
-          });
-        };
-
-        const api = document.createElement('script');
-        api.src = 'https://www.youtube.com/iframe_api';
-        document.head.append(api);
+        video.addEventListener('ended', enableStartTask);
       })();
     </script>
   </body>

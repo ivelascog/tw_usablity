@@ -7,7 +7,15 @@
     "docker:up": "docker compose --env-file .env.docker up --build -d",
     "docker:down": "docker compose --env-file .env.docker down",
     "docker:logs": "docker compose --env-file .env.docker logs -f app",
-    "test": "node --check src/server.js && node --check src/routes.js && node --check src/database.js && node --check public/tasks/task-page.js && node --check public/tasks/task-events.js && node --check public/informed-consent/informed-consent.js && node --test tests/*.test.js"
+    "test": "node --check src/server.js && node --check src/routes.js && node --check src/database.js && node --check public/tasks/task-page.js && node --check public/tasks/task-events.js && node --check public/informed-consent/informed-consent.js && node --test tests/*.test.js",
+    "docker:dev:up": "docker compose -p tw-usability-dev -f compose.dev.yaml --env-file .env.docker.dev up --build -d",
+    "docker:dev:down": "docker compose -p tw-usability-dev -f compose.dev.yaml --env-file .env.docker.dev down",
+    "docker:dev:logs": "docker compose -p tw-usability-dev -f compose.dev.yaml --env-file .env.docker.dev logs -f app",
+    "docker:dev:ps": "docker compose -p tw-usability-dev -f compose.dev.yaml --env-file .env.docker.dev ps",
+    "docker:prod:up": "docker compose -p tw-usability-prod -f compose.prod.yaml --env-file .env.docker.prod up --build -d",
+    "docker:prod:down": "docker compose -p tw-usability-prod -f compose.prod.yaml --env-file .env.docker.prod down",
+    "docker:prod:logs": "docker compose -p tw-usability-prod -f compose.prod.yaml --env-file .env.docker.prod logs -f app",
+    "docker:prod:ps": "docker compose -p tw-usability-prod -f compose.prod.yaml --env-file .env.docker.prod ps"
   },
   "keywords": [],
   "author": "",

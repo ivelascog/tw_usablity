@@ -1,0 +1,59 @@
+name: tw-usability-prod
+
+services:
+  app:
+    build:
+      context: .
+    image: tw-usability:prod
+    restart: unless-stopped
+    # SWAG publica el 443 y accede a este puerto por la red de producción.
+    expose:
+      - "3000"
+    environment:
+      NODE_ENV: production
+      APP_RUNTIME: docker
+      HOST: 0.0.0.0
+      PORT: 3000
+      HTTPS_ENABLED: "true"
+      CERT_DIRECTORY: /cert
+      TLS_CERT_FILE: "${TLS_CERT_FILE:-fullchain.pem}"
+      TLS_KEY_FILE: "${TLS_KEY_FILE:-privkey.pem}"
+      MYSQL_HOST: database
+      MYSQL_PORT: 3306
+      MYSQL_USER: "${MYSQL_USER:-tw_user}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD en el archivo de entorno}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-task_manager_prod}"
+      MYSQL_CONNECTION_LIMIT: "${MYSQL_CONNECTION_LIMIT:-10}"
+      RESET_DATABASE_ON_START: "${RESET_DATABASE_ON_START:-false}"
+      STUDY_DEBUG_MODE: "false"
+      TIME_WIDGET_SCRIPT_URL: "${TIME_WIDGET_SCRIPT_URL:-}"
+    volumes:
+      - type: bind
+        source: "${CERT_DIRECTORY:?Configura CERT_DIRECTORY con la carpeta de certificados}"
+        target: /cert
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mysql:8.4
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Configura MYSQL_ROOT_PASSWORD en el archivo de entorno}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-task_manager_prod}"
+      MYSQL_USER: "${MYSQL_USER:-tw_user}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD en el archivo de entorno}"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:

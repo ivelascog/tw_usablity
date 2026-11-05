@@ -27,6 +27,12 @@
         <h2>TimeWidget User Study – Instructions</h2>
         <p>Thank you for taking part in this study.</p>
         <p>The goal of this study is to evaluate how easily new users can learn and use <strong>TimeWidget</strong>, a tool to explore data that change over time.</p>
+        <p>TimeWidget is an interactive tool with which users can select data depending on certain conditions. For example, they can select weather stations that reached temperatures between <strong>0 °C and 20 °C</strong> (inclusive) <strong>at least once</strong> during <strong>February and March 2023</strong> (both months included).</p>
+        <figure class="instructions-example" aria-label="TimeWidget example selecting stations between 0 and 20 degrees Celsius during February and March 2023">
+          <div id="time-widget" inert aria-disabled="true" aria-describedby="selection-example-description"></div>
+          <p id="example-error" role="alert" hidden></p>
+          <figcaption id="selection-example-description">Example: the TimeBox covers 0–20 °C during February and March 2023. The blue lines reach this range at least once during these months. This example is not interactive.</figcaption>
+        </figure>
         <p>This is <strong>not a test of your abilities</strong>. We are evaluating the tool, not you.</p>
         <p>The study has the following parts:</p>
         <ol>
@@ -75,30 +81,6 @@
           <p id="demographics-error" role="alert" hidden></p>
         </form>
 
-        <h2>Before you start the tasks</h2>
-        <p><strong>Work alone.</strong> Please try to complete the tasks without help from other people.</p>
-        <p><strong>Time.</strong> There is no time limit, but we record the time you spend on each task. Please complete each task without long pauses.</p>
-        <h3>How to read the tasks</h3>
-        <p><strong>Months.</strong></p>
-        <p>Each month is the space between two consecutive vertical grid lines. For example, <strong>May 2023</strong> is the space between the line “May 23” and the line “Jun 23”.</p>
-        <p><strong>Time periods always include complete months.</strong></p>
-        <ul>
-            <li>“<strong>in May 2023</strong>” means from 1 May 2023 to 31 May 2023. The TimeBox starts on the line “May 23” and ends on the line “Jun 23”. In the Coordinates boxes, this is from 1 May 2023 to 1 June 2023.</li>
-            <li>“<strong>from March to July 2023</strong>” means from 1 March 2023 to 31 July 2023. The TimeBox starts on the line “Mar 23” and ends on the line “Aug 23”. In the Coordinates boxes, this is from 1 March 2023 to 1 August 2023.</li>
-        </ul>
-        <p><strong>Temperature ranges always include both values.</strong></p>
-        <p>“Between 10 °C and 20 °C” means from 10 °C to 20 °C, with 10 °C and 20 °C both included. “At or below 0 °C” means from 0 °C included to the lowest temperature possible in the graph. “At or above 30 °C” means from 30 °C included to the highest temperature possible in the graph.</p>
-        <p>When a task says that a weather station <strong>“reached (entered the temperature range) between X °C and Y °C (inclusive) at least once”</strong> during a period, it means that the line of the station touches or crosses that temperature range <strong>at least at one point</strong> during that period. A line that is already within the range at the start of the period also counts.</p>
-        <p>When a task says that a weather station <strong>“remained within the range between X °C and Y °C (inclusive) at all times”</strong> during a period, it means that the line of the station is within that temperature range <strong>during the whole period</strong>.</p>
-        <h3>After each task</h3>
-        <p>After each task you will answer three questions:</p>
-        <ul>
-            <li>Your answer to the task.</li>
-            <li>How easy the task was: 1 = Very difficult, 2 = Difficult, 3 = Neither easy nor difficult, 4 = Easy, 5 = Very easy.</li>
-            <li>How confident you are that your answer is correct: 1 = Very unconfident, 2 = Unconfident, 3 = Neither confident nor unconfident, 4 = Confident, 5 = Very confident.</li>
-        </ul>
-        <p>You can also add an optional comment.</p>
-        <p>You can open the Reference guide at any time by clicking the “Reference guide (optional)” button at the top right of the screen. The guide is the same in all the tasks. Reading it is optional: use it only when you need to check something. You can also use the Coordinates text boxes on the right side of the interface to fine-tune the TimeBoxes. In all tasks, “temperature” refers to the line of each station as drawn in TimeWidget.</p>
       </section>
 
       <nav id="task-links" aria-label="Study tasks">
@@ -106,6 +88,9 @@
       </nav>
       </div>
     </main>
+    <script src="/vendor/d3.min.js"></script>
+    <script src="/vendor/TimeWidget.min.js"></script>
+    <script src="/instructions-example.js"></script>
     <script src="/participant-instructions.js"></script>
   </body>
 </html>

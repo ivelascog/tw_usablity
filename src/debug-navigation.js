@@ -7,7 +7,9 @@ export const debugPages = [
     ['Comprehension check 2', '/comprehension-check/check-2.html'],
     ...Array.from({ length: 3 }, (_, i) => [`Task ${i + 1}`, `/tasks/task-${i + 1}.html`]),
     ['Attention check 2', '/attention-test/intersects-question.html'],
-    ...Array.from({ length: 6 }, (_, i) => [`Task ${i + 4}`, `/tasks/task-${i + 4}.html`]),
+    ...Array.from({ length: 2 }, (_, i) => [`Task ${i + 4}`, `/tasks/task-${i + 4}.html`]),
+    ['Additional video', '/additional-video.html'],
+    ...Array.from({ length: 4 }, (_, i) => [`Task ${i + 6}`, `/tasks/task-${i + 6}.html`]),
     ['Final questionnaire', '/final-questionnaire/final-questionnaire.html'],
     ['Reference guide', '/cheat-sheet.html']
 ]

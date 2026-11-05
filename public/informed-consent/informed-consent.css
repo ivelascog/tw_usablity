@@ -36,10 +36,8 @@
 .consent-page input { flex-shrink: 0; width: 1.15rem; height: 1.15rem; margin: .25rem 0 0; accent-color: #1769aa; }
 .consent-page button.study-action { display: flex; align-items: center; justify-content: space-between; gap: 2rem; width: 100%; padding: .95rem 1.15rem; border: 0; border-radius: 7px; background: #1769aa; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .consent-page button.study-action:hover { background: #12578e; }
-.consent-page button:disabled { opacity: .6; cursor: wait; }
 .consent-page :is(a, button, input):focus-visible { outline: 3px solid #1769aa; outline-offset: 4px; }
 #consent-error { color: #a62121; }
-[hidden] { display: none !important; }
 @media (max-width: 900px) {
   .consent-header { padding: 2.5rem; }
   .consent-layout { grid-template-columns: 140px minmax(0, 1fr); gap: 1.5rem; padding: 2.5rem; }

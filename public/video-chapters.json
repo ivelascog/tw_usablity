@@ -1,0 +1,54 @@
+{
+  "introduction-video": [
+    {
+      "start": 0.0,
+      "title": "Welcome and screen layout"
+    },
+    {
+      "start": 26.292,
+      "title": "Reading the chart"
+    },
+    {
+      "start": 47.458,
+      "title": "Creating and editing a TimeBox"
+    },
+    {
+      "start": 97.292,
+      "title": "Reading the result"
+    },
+    {
+      "start": 111.042,
+      "title": "Selection modes: Intersects and Contains"
+    },
+    {
+      "start": 155.667,
+      "title": "Aggregation modes: And and Or"
+    },
+    {
+      "start": 202.708,
+      "title": "How to read the tasks"
+    },
+    {
+      "start": 333.875,
+      "title": "Answering and moving on"
+    }
+  ],
+  "additional-video": [
+    {
+      "start": 0.0,
+      "title": "Groups"
+    },
+    {
+      "start": 30.5,
+      "title": "Moving a pattern"
+    },
+    {
+      "start": 62.917,
+      "title": "Inverting a pattern"
+    },
+    {
+      "start": 108.042,
+      "title": "Data categories"
+    }
+  ]
+}

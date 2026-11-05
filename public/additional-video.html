@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Additional video · TimeWidget</title>
+    <link rel="stylesheet" href="/study-page.css">
+    <script src="/video-chapters.js" defer></script>
+  </head>
+  <body>
+    <main class="study-container">
+      <div class="study-content">
+        <h1>Additional video</h1>
+        <p>Watch this video before continuing to the next task.</p>
+        <div class="video-frame">
+          <video
+            id="additional-video"
+            src="/media/additional-video.mp4"
+            title="TimeWidget additional explanatory video"
+            controls
+            preload="metadata"
+            playsinline>
+            <track kind="chapters" src="/media/additional-video.chapters.vtt" srclang="en" label="Chapters" default>
+            Your browser does not support HTML video.
+          </video>
+          <nav class="video-chapters" aria-label="Video chapters" hidden></nav>
+        </div>
+        <a class="study-action" id="continue-task" href="/tasks/task-6.html">Continue</a>
+        <p id="video-error" role="alert" hidden></p>
+      </div>
+    </main>
+    <script>
+      (() => {
+        const video = document.getElementById('additional-video');
+        const continueTask = document.getElementById('continue-task');
+        continueTask.href += window.location.search;
+        video.addEventListener('error', () => {
+          const error = document.getElementById('video-error');
+          error.textContent = 'The video is not available yet. You can continue to the next task in debug mode.';
+          error.hidden = false;
+        });
+      })();
+    </script>
+  </body>
+</html>

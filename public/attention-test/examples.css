@@ -14,11 +14,6 @@
   font-size: 1.05rem;
 }
 
-#time-widget .mainYAxis .label {
-  text-anchor: start !important;
-  transform: translateY(-20px);
-}
-
 .question {
   margin: 1.5rem 0 0;
   padding-top: 1.25rem;
@@ -66,17 +61,6 @@
   background: #eef6fc;
 }
 
-@media (max-width: 1050px) {
-  #time-widget {
-    flex-wrap: wrap !important;
-  }
-
-  #time-widget > #render {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-}
-
 @media (max-width: 640px) {
   .answer-options {
     grid-template-columns: 1fr;
@@ -84,7 +68,18 @@
 }
 
 @media print {
-  body { padding: 0; background: #fff; }
-  main { width: 100%; border: 0; box-shadow: none; }
-  * { print-color-adjust: exact; }
+  body {
+    padding: 0;
+    background: #fff;
+  }
+
+  main {
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+  }
+
+  * {
+    print-color-adjust: exact;
+  }
 }

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import Fastify from 'fastify'
 import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
+import { createParticipantSession, getStudyCompletionSeconds } from '../src/database.js'
 
 process.env.STUDY_DEBUG_MODE = 'false'
 const { default: routes } = await import('../src/routes.js')
@@ -13,6 +14,42 @@ const questionnaire = {
     without_assistance: 3, confident_other_dataset: 3,
     most_confusing: '', most_useful: '', improvements: ''
 }
+
+test('resuming a participant session preserves the original study start', async () => {
+    const session = { participant_token: 'original-participant' }
+    const mysql = {
+        async execute(sql, values) {
+            if (sql.startsWith('INSERT INTO study_participants')) {
+                const update = sql.split('ON DUPLICATE KEY UPDATE')[1]
+                assert.match(update, /last_seen_at = CURRENT_TIMESTAMP/)
+                assert.doesNotMatch(update, /first_seen_at|participant_token/)
+                return [{ affectedRows: 0 }]
+            }
+            assert.match(sql, /WHERE prolific_pid = \? AND study_id = \? AND session_id = \?/)
+            assert.deepEqual(values, ['prolific', 'study', 'session'])
+            return [[session]]
+        }
+    }
+    const participant = await createParticipantSession(mysql, {
+        participantToken: 'new-token', prolificPid: ' prolific ', studyId: 'study', sessionId: 'session'
+    })
+    assert.equal(participant.participant_token, 'original-participant')
+})
+
+test('total study time uses saved server timestamps and requires a completed questionnaire', async () => {
+    let completed = false
+    const mysql = {
+        async execute(sql, values) {
+            assert.match(sql, /TIMESTAMPDIFF\(SECOND, p\.first_seen_at, q\.submitted_at\)/)
+            assert.match(sql, /JOIN study_final_questionnaires q ON q\.participant_token = p\.participant_token/)
+            assert.deepEqual(values, ['participant'])
+            return [completed ? [{ total_seconds: '1825' }] : []]
+        }
+    }
+    await assert.rejects(getStudyCompletionSeconds(mysql, { participantToken: 'participant' }), /not been completed/)
+    completed = true
+    assert.equal(await getStudyCompletionSeconds(mysql, { participantToken: 'participant' }), 1825)
+})
 
 for (const [seconds, code] of [[1199, 'CS6GOTW0'], [1200, 'CIIULKB9'], [1201, 'CIIULKB9']]) {
     test(`completion after ${seconds} seconds returns ${code} on submit, retry and revisit`, async t => {

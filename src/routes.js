@@ -4,6 +4,7 @@ import { getStudyCompletionSeconds } from './database.js'
 import { getComprehensionAttempts, saveComprehensionAttempt } from './database.js'
 import { renderTaskPage } from './task-pages.js'
 import { addDebugNavigation } from './debug-navigation.js'
+import { sendIntroductionVideo, sendAdditionalVideo } from './video.js'
 import { readFile } from 'node:fs/promises'
 import { createHash, randomUUID } from 'node:crypto'
 
@@ -93,6 +94,11 @@ function isValidTaskResponse(response, taskNumber) {
 }
 
 async function routes(fastify) {
+    fastify.get('/media/introduction-1080p.mp4', sendIntroductionVideo)
+    fastify.get('/media/additional-video.mp4', async (request, reply) => {
+        if (!STUDY_DEBUG_MODE) return reply.code(404).send({ error: 'Not found' })
+        return sendAdditionalVideo(request, reply)
+    })
     fastify.addHook('onRequest', async (request, reply) => {
         const path = new URL(request.url, 'http://localhost').pathname
         const needsSession = path.endsWith('.html') || path === '/' || path === '/participants' ||
@@ -248,6 +254,13 @@ async function routes(fastify) {
         return reply.redirect(`/final-questionnaire/final-questionnaire.html${search}`)
     })
     const questionAssets = [
+        ['media/introduction-1080p.chapters.vtt', 'text/vtt; charset=utf-8'],
+        ['media/additional-video.chapters.vtt', 'text/vtt; charset=utf-8'],
+        ['video-chapters.js', 'application/javascript; charset=utf-8'],
+        ['video-chapters.json', 'application/json; charset=utf-8'],
+        ['introduction-chapters.vtt', 'text/vtt; charset=utf-8'],
+        ['additional-chapters.vtt', 'text/vtt; charset=utf-8'],
+        ['instructions-example.js', 'application/javascript; charset=utf-8'],
         ['attention-test/group-1-question.html', 'text/html; charset=utf-8'],
         ['attention-test/intersects-question.html', 'text/html; charset=utf-8'],
         ['attention-test/group-1-question.png', 'image/png'],
@@ -323,6 +336,10 @@ async function routes(fastify) {
         reply.header('Referrer-Policy', 'strict-origin-when-cross-origin')
         return reply.type('text/html; charset=utf-8').send(await readFile(new URL('../public/introduction.html', import.meta.url)))
     })
+    fastify.get('/additional-video.html', async (_request, reply) => {
+        if (!STUDY_DEBUG_MODE) return reply.code(404).send({ error: 'Not found' })
+        return sendAsset(reply, '../public/additional-video.html', 'text/html; charset=utf-8')
+    })
     fastify.get('/cheat-sheet.html', async (_request, reply) =>
         reply.type('text/html; charset=utf-8').send(await readFile(new URL('../public/cheat-sheet.html', import.meta.url))))
     fastify.get('/study-config', async (_request, reply) => {
@@ -368,6 +385,8 @@ async function routes(fastify) {
         reply.type('application/javascript; charset=utf-8').send(await readFile(new URL('../public/reference-guide.js', import.meta.url))))
     fastify.get('/tasks/task-page.css', async (_request, reply) =>
         reply.type('text/css; charset=utf-8').send(await readFile(new URL('../public/tasks/task-page.css', import.meta.url))))
+    fastify.get('/study-common.css', async (_request, reply) =>
+        sendAsset(reply, '../public/study-common.css', 'text/css; charset=utf-8'))
     fastify.get('/study-page.css', async (_request, reply) =>
         reply.type('text/css; charset=utf-8').send(await readFile(new URL('../public/study-page.css', import.meta.url))))
     fastify.post('/participants', async (request, reply) => {

@@ -5,8 +5,11 @@ import { runInNewContext } from 'node:vm'
 import { addDebugNavigation, debugPages } from '../src/debug-navigation.js'
 
 test('debug navigation covers every study page and escapes query parameters', () => {
-    assert.equal(debugPages.length, 18)
-    assert.equal(new Set(debugPages.map(([, path]) => path)).size, 18)
+    assert.equal(debugPages.length, 19)
+    assert.equal(new Set(debugPages.map(([, path]) => path)).size, 19)
+    const videoIndex = debugPages.findIndex(([, path]) => path === '/additional-video.html')
+    assert.equal(debugPages[videoIndex - 1][0], 'Task 5')
+    assert.equal(debugPages[videoIndex + 1][0], 'Task 6')
     const html = addDebugNavigation('<html><head></head><body class="page"></body></html>', '/instructions.html?PROLIFIC_PID=participant&STUDY_ID=study')
     for (const [, path] of debugPages) assert.ok(html.includes(`href="${path}?PROLIFIC_PID=participant&amp;STUDY_ID=study"`))
     assert.equal([...html.matchAll(/aria-current="page"/g)].length, 1)
@@ -31,7 +34,7 @@ test('all debug pages render the shared navigation; production pages omit it', a
         })
         await app.register(routes)
         t.after(() => app.close())
-        const pages = debugMode ? debugPages : [debugPages[0], debugPages[1], debugPages[17]]
+        const pages = debugMode ? debugPages : [debugPages[0], debugPages[1], debugPages.at(-1)]
         for (const [, path] of pages) {
             const result = await app.inject({ url: `${path}?PROLIFIC_PID=participant&STUDY_ID=study`, headers: { cookie: 'study_participant_id=participant' } })
             assert.equal(result.statusCode, 200, path)
@@ -44,6 +47,14 @@ test('all debug pages render the shared navigation; production pages omit it', a
             }
         }
         assert.equal((await app.inject('/debug-navigation.css')).statusCode, 200)
+        if (!debugMode) {
+            assert.equal((await app.inject('/additional-video.html')).statusCode, 404)
+            assert.equal((await app.inject('/media/additional-video.mp4')).statusCode, 404)
+        } else {
+            const videoPage = await app.inject('/additional-video.html')
+            assert.match(videoPage.body, /src="\/media\/additional-video\.mp4"/)
+            assert.match(videoPage.body, /href="\/tasks\/task-6\.html"/)
+        }
         if (debugMode) {
             for (const cookie of [undefined, 'study_participant_id=participant']) {
                 for (const [, path] of debugPages) {

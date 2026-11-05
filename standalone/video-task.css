@@ -1,0 +1,4 @@
+/* Recording pages share the task layout; only recording-specific spacing lives here. */
+.video-answer {
+  margin-top: 1.25rem;
+}

@@ -1,21 +1,13 @@
+@import url("../study-common.css");
+
 :root {
-  color-scheme: light;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #172033;
   background: #eef3f9;
-  --study-container-width: 1000px;
-  --reference-guide-width: clamp(25rem, 36vw, 32rem);
   font-synthesis: none;
 }
 
-* {
-  box-sizing: border-box;
-}
-
 body {
-  min-width: 320px;
   min-height: 100vh;
-  margin: 0;
   padding: clamp(1rem, 4vw, 2.5rem) 1.25rem;
   background:
     radial-gradient(circle at top left, rgb(23 105 170 / 10%), transparent 32rem),
@@ -26,18 +18,11 @@ body {
 
 main,
 main.study-container {
-  width: min(100%, var(--study-container-width));
   margin: 0 auto;
   padding: clamp(1.25rem, 3vw, 2rem);
   overflow: hidden;
-  background: #fff;
   border: 1px solid #dfe7f1;
-  border-radius: 16px;
   box-shadow: 0 16px 44px rgb(23 32 51 / 10%);
-}
-
-body.reference-guide-open {
-  padding-right: calc(var(--reference-guide-width) + 1.5rem);
 }
 
 h1 {
@@ -118,70 +103,21 @@ h1 {
 }
 
 .reference-guide {
-  position: fixed;
-  z-index: 100;
-  top: 1rem;
-  right: 1rem;
-  margin: 0;
-  border: 1px solid #cfddeb;
-  border-radius: 10px;
-  background: #f8fafd;
-  box-shadow: 0 8px 24px rgb(23 32 51 / 16%);
-}
-
-.reference-guide:not([open]) summary {
-  border-radius: 9px;
-  color: #fff;
-  background: #1769aa;
-}
-
-.reference-guide:not([open]) summary:hover {
-  background: #105a94;
+  box-shadow: var(--reference-guide-shadow, 0 8px 24px rgb(23 32 51 / 16%));
 }
 
 .reference-guide[open] {
-  position: fixed;
-  z-index: 100;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--reference-guide-width);
-  margin: 0;
-  overflow: hidden;
-  border-width: 0 0 0 1px;
-  border-radius: 0;
-  background: #fff;
-  box-shadow: -18px 0 44px rgb(23 32 51 / 18%);
-}
-
-.reference-guide summary {
-  padding: 0.75rem 1rem;
-  color: #1769aa;
-  font-weight: 700;
-  cursor: pointer;
-  user-select: none;
+  box-shadow: var(--reference-guide-open-shadow, -18px 0 44px rgb(23 32 51 / 18%));
 }
 
 .reference-guide summary:focus-visible {
   outline: 3px solid rgb(23 105 170 / 28%);
-  outline-offset: 2px;
-  border-radius: 8px;
-}
-
-.reference-guide[open] summary {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  border-bottom: 1px solid #d8e3ef;
-  background: #eef6fc;
 }
 
 .reference-guide-content {
   max-height: min(65vh, 42rem);
   padding: 0.25rem 1rem 1rem;
-  overflow-y: auto;
   color: #34445a;
-  scrollbar-color: #a9b8ca #edf2f7;
 }
 
 .reference-guide[open] .reference-guide-content {
@@ -198,10 +134,6 @@ h1 {
 .reference-guide-content h2 {
   margin: 1.25rem 0 0.75rem;
   padding: 0.55rem 0.7rem;
-  border-left: 4px solid #1769aa;
-  border-radius: 0 7px 7px 0;
-  color: #172b47;
-  background: #eff6fc;
   font-size: 1.05rem;
 }
 
@@ -212,58 +144,17 @@ h1 {
 }
 
 .reference-guide-content .reference-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
 .reference-guide-content .reference-grid article {
   padding: 0.8rem;
-  border: 1px solid #d8e3ef;
-  border-radius: 8px;
   background: #fff;
-}
-
-.reference-guide-content .reference-grid p {
-  margin: 0;
-}
-
-.reference-guide-content .cheat-table {
-  width: 100%;
-  margin: 0.75rem 0;
-  border: 1px solid #cfddeb;
-  border-collapse: separate;
-  border-spacing: 0;
-  border-radius: 8px;
-  overflow: hidden;
 }
 
 .reference-guide-content .cheat-table th,
 .reference-guide-content .cheat-table td {
   padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid #dbe5ef;
-  text-align: left;
-}
-
-.reference-guide-content .cheat-table tr:last-child td {
-  border-bottom: 0;
-}
-
-.reference-guide-content .cheat-table th {
-  background: #eaf3fb;
-}
-
-.reference-guide-content kbd {
-  display: inline-block;
-  min-width: 1.65em;
-  padding: 0.1rem 0.35rem;
-  border: 1px solid #aebdcd;
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  color: #172b47;
-  background: #fff;
-  font: 600 0.85em/1.35 ui-monospace, SFMono-Regular, Consolas, monospace;
-  text-align: center;
 }
 
 #description:empty {
@@ -465,19 +356,6 @@ h1 {
   font-weight: 400;
 }
 
-.answer-field input,
-.answer-field select,
-.answer-field textarea {
-  width: 100%;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid #a9b8ca;
-  border-radius: 8px;
-  color: #172033;
-  background: #fff;
-  font: inherit;
-  font-weight: 400;
-}
-
 .answer-field + .answer-field {
   margin-top: 1rem;
 }
@@ -619,16 +497,6 @@ h1 {
     padding-right: 1.25rem;
   }
 
-  .reference-guide,
-  .reference-guide[open] {
-    position: static;
-    width: 100%;
-    margin: 1rem 0;
-    border: 1px solid #cfddeb;
-    border-radius: 10px;
-    box-shadow: none;
-  }
-
   .reference-guide[open] .reference-guide-content {
     height: auto;
     max-height: 50vh;
@@ -646,7 +514,7 @@ h1 {
   }
 
   main,
-  main.study-container {
+    main.study-container {
     padding: 1.25rem 1rem;
     border: 0;
     border-radius: 0;
@@ -690,10 +558,6 @@ h1 {
   }
 }
 
-[hidden] {
-  display: none !important;
-}
-
 #task-feedback {
   margin-top: 2rem;
   padding-top: 1.5rem;
@@ -710,13 +574,4 @@ h1 {
 .answer-field select:disabled {
   background: #edf1f6;
   color: #33445d;
-}
-
-/* Justify study prose and questions across all participant pages. */
-main :is(p, li, dd, legend, label):not(#time-widget *) {
-  text-align: justify;
-}
-
-.reference-grid .reference-wide {
-  grid-column: 1 / -1;
 }
