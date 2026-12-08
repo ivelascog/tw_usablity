@@ -53,6 +53,8 @@ services:
       MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD en el archivo de entorno}"
     volumes:
       - mysql_data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:23306:3306"
 
 volumes:
   mysql_data:

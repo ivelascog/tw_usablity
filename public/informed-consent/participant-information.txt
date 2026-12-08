@@ -26,7 +26,7 @@ If you wish to make any enquiry related to the study, you may contact the princi
 
 How long will the study last?
 
-The estimated duration of participation is approximately 40 minutes. Participation includes:
+The estimated duration of participation is approximately 60 minutes. Participation includes:
 
 Reading the information sheet and accepting the informed consent.
 
@@ -34,11 +34,11 @@ Watching a short introductory video (approximately 5 minutes).
 
 Completing a short demographic questionnaire (approximately 2 minutes).
 
-Carrying out several data exploration tasks using TimeWidget (approximately 25-30 minutes).
+Carrying out several data exploration tasks using TimeWidget (approximately 45 minutes).
 
 Completing a final opinion and usability questionnaire (approximately 3-5 minutes).
 
-As compensation for your participation, you will receive approximately 12 € (14 USD) through the Prolific Technologies Plc. platform.
+As compensation for your participation, you will receive approximately 12 USD through the Prolific Technologies Plc. platform.
 
 The study includes some short questions to check your attention and your understanding of the instructions. If you do not answer a comprehension question correctly after two attempts, you will be asked to return your submission on Prolific.
 

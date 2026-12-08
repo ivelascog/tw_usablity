@@ -171,22 +171,22 @@ tarea son fragmentos; para verlos se debe abrir la ruta de la aplicación.
 guardado y la recuperación de respuestas; no genera los enunciados ni los
 formularios. `reference-guide.js` gestiona la carga compartida de la guía.
 
-El recorrido es consentimiento → instrucciones → Attention check 1 → vídeo →
-Comprehension check 1 → Comprehension check 2 → tareas 1–3 → Attention check 2 →
-tareas 4–9 → cuestionario final. `public/comprehension-check/` contiene las dos
+El recorrido es consentimiento → instrucciones → vídeo → Comprehension check 1 →
+Comprehension check 2 → Attention check 1 → tareas 1–5 → vídeo 2 →
+Attention check 2 → tareas 6–9 → cuestionario final. `public/comprehension-check/` contiene las dos
 páginas con las preguntas de comprensión y sus figuras de TimeWidget real.
 La primera ilustra el modo Intersects con tres líneas; la segunda muestra dos
 TimeBoxes en Group 1 con 7 estaciones seleccionadas y 23 sin seleccionar.
-`study_checks` conserva la primera respuesta a cada control de atención y si es
-correcta. Los controles de comprensión permiten dos intentos, guardados como
+`study_checks` conserva la respuesta al primer control de atención. Los
+controles de comprensión permiten dos intentos, guardados como
 `comprehension-N-attempt-1` y `comprehension-N-attempt-2`; los reenvíos del mismo
 intento conservan su respuesta original. El resultado definitivo se guarda como
 `comprehension-N` al acertar o agotar los dos intentos. Recargar no los reinicia
 y un resultado fallido no desbloquea el siguiente paso.
-El vídeo solo registra su finalización. Fallar un control de atención redirige
-a Prolific con el código `CV2E0QRH`; tras dos errores de comprensión se muestra
-un mensaje para cancelar la participación y un enlace con el código `C1GWXOOU`.
-El progreso permite retomar el paso pendiente, incluido el control tras la tarea 3.
+Cada attention check permite dos intentos. Al agotar los intentos de un
+control de atención o de comprensión, la página bloquea el avance y muestra
+el aviso para cancelar la participación y el enlace a Prolific con el código
+`C1GWXOOU`.
 
 El vídeo de introducción se aloja en `public/media/introduction-1080p.mp4`
 (1920 × 1080, H.264 con audio AAC). El reproductor HTML reproduce directamente
@@ -196,12 +196,9 @@ HTTP para permitir la carga progresiva y los saltos en la reproducción.
 Docker incluye el archivo al copiar `public`; reconstruye la imagen para
 incorporar este cambio al servidor. `Continue` se habilita al finalizar el vídeo.
 
-En el menú debug, `Additional video` aparece entre `Task 5` y `Task 6`.
-La página `/additional-video.html` utiliza el mismo reproductor y estilo que
-la introducción. Para incorporar el vídeo, coloca el MP4 en
-`public/media/additional-video.mp4`; se sirve con soporte de rangos HTTP.
-En debug se puede continuar a `Task 6` aunque el archivo aún no esté disponible.
-La página y el vídeo adicional solo están disponibles con `STUDY_DEBUG_MODE=true`.
+La página `/additional-video.html` reproduce `public/media/additional-video.mp4`
+con soporte de rangos HTTP. Al terminar, `Continue` registra el paso y abre
+Attention check 2. En modo debug, `Continue` está disponible desde el inicio.
 
 Ambos reproductores incluyen un menú desplegable de capítulos integrado en el
 marco del vídeo. Los títulos y tiempos se leen directamente de las pistas
@@ -262,12 +259,14 @@ dificultad requieren una interpretación separada; no se convierten al arrancar.
 El campo histórico `without_assistance` del cuestionario final corresponde ahora
 a «I was able to complete the tasks.».
 
-Después de la tarea 9 se abre `final-questionnaire/final-questionnaire.html`, con ocho escalas de
+Después de la tarea 9 se abre `final-questionnaire/final-questionnaire.html`, con nueve escalas de
 acuerdo de 1 a 5 y tres preguntas abiertas opcionales. Las respuestas se guardan
 en `study_final_questionnaires`, vinculadas al participante mediante
 `participant_token`. Cada participante tiene un único cuestionario; los reintentos
-de envío conservan la primera respuesta guardada. La tabla se crea al arrancar
-y se incluye en el reinicio del esquema. El regreso a Prolific se realiza después
+de envío conservan la primera respuesta guardada. Al arrancar con una base
+existente, la migración copia `pattern_reuse` a `pattern_inversion` en los
+cuestionarios anteriores. Las valoraciones de inversión ya guardadas se
+conservan. El regreso a Prolific se realiza después
 de guardar el cuestionario; en modo debug se muestra la confirmación en la página.
 
 ## Distribuir solo la imagen

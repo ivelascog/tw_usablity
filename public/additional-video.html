@@ -26,7 +26,7 @@
           </video>
           <nav class="video-chapters" aria-label="Video chapters" hidden></nav>
         </div>
-        <a class="study-action" id="continue-task" href="/tasks/task-6.html">Continue</a>
+        <button class="study-action" id="continue-task" type="button" disabled>Continue</button>
         <p id="video-error" role="alert" hidden></p>
       </div>
     </main>
@@ -34,11 +34,31 @@
       (() => {
         const video = document.getElementById('additional-video');
         const continueTask = document.getElementById('continue-task');
-        continueTask.href += window.location.search;
+        const error = document.getElementById('video-error');
+        const debugMode = window.studyDebugMode === true;
+        continueTask.disabled = !debugMode;
+        video.addEventListener('ended', () => {
+          continueTask.disabled = false;
+        });
         video.addEventListener('error', () => {
-          const error = document.getElementById('video-error');
-          error.textContent = 'The video is not available yet. You can continue to the next task in debug mode.';
+          error.textContent = 'Unable to load the video. Please reload the page.';
           error.hidden = false;
+        });
+        continueTask.addEventListener('click', async () => {
+          continueTask.disabled = true;
+          error.hidden = true;
+          try {
+            const response = await fetch('/study-checks/video-2', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answer: null })
+            });
+            if (!response.ok) throw new Error('Unable to continue. Please try again.');
+            const result = await response.json();
+            window.location.assign(`${result.nextUrl}${window.location.search}`);
+          } catch (failure) {
+            error.textContent = failure.message;
+            error.hidden = false;
+            continueTask.disabled = false;
+          }
         });
       })();
     </script>

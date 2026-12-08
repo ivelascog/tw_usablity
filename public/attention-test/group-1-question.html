@@ -3,38 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Task 1 · TimeWidget</title>
+  <title>Task 3 · TimeWidget</title>
   <link rel="stylesheet" href="../tasks/task-page.css">
   <link rel="stylesheet" href="./examples.css">
   <link rel="stylesheet" href="/study-checks.css">
 </head>
-<body data-example="groups">
+<body data-example="climate-patterns">
   <main>
-    <h1>Task 1</h1>
-    <p class="example-description">This figure shows the TimeWidget interface. The Y-axis shows temperatures and the X-axis shows months. The figure contains three lines. Each line represents one weather station.</p>
-    <p class="example-description">The <strong>blue rectangle</strong> is a TimeBox. It selects the weather stations that <strong>entered the temperature range</strong> (reached a temperature) <strong>between 13 °C and 20 °C</strong> (both values included) <strong>at least once in May 2023</strong>. The two blue lines are the stations selected by this TimeBox. Therefore, <strong>Group 1</strong> (blue) contains <strong>2 weather stations</strong>.</p>
-    <p class="example-description">The <strong>red rectangle</strong> is another TimeBox. It selects the weather stations that <strong>entered the temperature range</strong> (reached a temperature) <strong>between 26 °C and 30 °C</strong> (both values included) <strong>at least once</strong> in the same period, <strong>in May 2023</strong>. Only one station meets this condition. Therefore, <strong>Group 2</strong> (red) contains <strong>1 weather station</strong>.</p>
+    <h1>Task 3</h1>
+    <p><strong>TimeBoxes can only be combined within the same group</strong>. Different <strong>groups are independent</strong> and are used to compare different selections of weather stations. Within each group, all TimeBoxes are combined to define a single selection of weather stations.</p>
+    <p>Suppose a climatologist wants to compare two different climate patterns.</p>
+    <p><strong>Group 1: Seasonal stations (blue).</strong> Temperatures that</p>
+    <ul>
+      <li><strong>Entered the range</strong> from <strong>−10 °C to 0 °C</strong> <strong>at least once</strong> between 1 January and 1 April 2023, <strong>and</strong></li>
+      <li><strong>Remained</strong> within the <strong>20–40 °C</strong> TimeBox <strong>at all times</strong> between 1 July and 1 September 2023.</li>
+    </ul>
+    <p>This group selects stations that are cold in winter and hot in summer.</p>
+    <p><strong>Group 2: Stable stations (orange).</strong> Temperatures that <strong>reached</strong> (entered the temperature range) between 10 °C and 15 °C (inclusive) <strong>at least once</strong> during each of these periods:</p>
+    <ul>
+      <li>1 January to 1 March 2023<strong>, and</strong></li>
+      <li>1 July to 1 September 2023<strong>, and</strong></li>
+      <li>1 October to 1 December 2023.</li>
+    </ul>
+    <p>This group selects stations whose temperatures are relatively stable throughout the year.</p>
+    <p>Each group defines a different climate pattern and therefore selects a different set of weather stations.</p>
 
-    <div class="time-widget-figure">
-      <div id="time-widget" aria-label="TimeWidget example (read-only)"></div>
+    <div class="time-widget-figure" role="img" aria-label="TimeWidget chart of 2023 weather stations showing two blue TimeBoxes for seasonal stations and three orange TimeBoxes for stable stations.">
+      <div id="time-widget" inert></div>
     </div>
     <p id="example-error" role="alert" hidden></p>
 
     <form data-study-check="attention-1">
-    <p class="question" id="group-question"><strong>How many weather stations does Group 1 contain?</strong></p>
+    <p>You have <strong>two attempts</strong> to answer this question.</p>
+    <p class="question" id="group-question"><strong>Which statement is correct?</strong></p>
     <fieldset class="answer-options" aria-labelledby="group-question">
       <legend>Answer options</legend>
-      <label><input type="radio" required name="station-count" value="0"> <span>None</span></label>
-      <label><input type="radio" required name="station-count" value="1"> <span>One</span></label>
-      <label><input type="radio" required name="station-count" value="2"> <span>Two</span></label>
-      <label><input type="radio" required name="station-count" value="3"> <span>Three</span></label>
+      <label><input type="radio" required name="group-behavior" value="combine-across-groups"> <span>TimeBoxes from different groups must be combined using AND or OR.</span></label>
+      <label><input type="radio" required name="group-behavior" value="compare-selections"> <span>Different groups are used to compare different selections of weather stations.</span></label>
+      <label><input type="radio" required name="group-behavior" value="one-timebox-per-group"> <span>A group can only use one TimeBox.</span></label>
+      <label><input type="radio" required name="group-behavior" value="only-color-stations"> <span>Groups are used only to colour stations differently.</span></label>
     </fieldset>
     <p class="check-error" role="alert" hidden></p>
-    <button class="study-action" type="submit">Continue</button>
+    <button class="study-action" type="submit" disabled>Continue</button>
+    <a class="study-action check-exit" hidden>Return to Prolific</a>
     </form>
   </main>
   <script src="../vendor/d3.min.js"></script>
   <script src="../vendor/TimeWidget.min.js"></script>
+  <script src="/study-weather.js"></script>
   <script src="./examples.js"></script>
   <script src="/study-checks.js"></script>
 </body>

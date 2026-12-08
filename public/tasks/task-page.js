@@ -14,6 +14,11 @@
   const taskNumber = Number(script.dataset.taskNumber);
   const taskPart = Number(script.dataset.taskPart || 0);
   const splitTask = taskPart > 0;
+  // As in the Reference guide, the right edge is the start of the following month.
+  const partTwoPattern = {
+    7: [[3, 6, 10, 20], [6, 9, 30, 40]], // Task 11
+    8: [[1, 4, 0, 20], [6, 9, 20, 40]] // Task 12
+  }[taskNumber];
   let continuation = null;
   let startedAt = null;
   let accumulatedElapsedMs = 0;
@@ -207,31 +212,10 @@
   }
 
   async function showWeather() {
-    const visibleStart = new Date(Date.UTC(2023, 0, 1));
-    const visibleEnd = new Date(Date.UTC(2026, 0, 1));
     const datasetUrl = taskNumber === 9
       ? '/data/weather-with-station-groups.csv'
       : '/data/weather.csv';
-    const availableData = (await d3.csv(datasetUrl, d3.autoType))
-      .filter(row => row.DATE instanceof Date && Number.isFinite(row.TG) &&
-        row.DATE >= visibleStart && row.DATE < visibleEnd);
-    if (availableData.length === 0) {
-      throw new Error('No weather data is available for the selected date range.');
-    }
-    const lastVisibleDate = d3.max(availableData, row => row.DATE);
-    const expectedMonths = d3.utcMonth.count(visibleStart, lastVisibleDate) + 1;
-    // Only draw complete monthly series: joining points across missing months
-    // otherwise creates long, misleading straight lines.
-    const completeStations = new Set(
-      d3.groups(availableData, row => row.STAID)
-        .filter(([, rows]) => new Set(rows.map(row =>
-          d3.utcMonth.count(visibleStart, row.DATE))).size === expectedMonths)
-        .map(([stationId]) => stationId)
-    );
-    const data = availableData.filter(row => completeStations.has(row.STAID));
-    if (data.length === 0) {
-      throw new Error('No weather stations have complete data for the selected date range.');
-    }
+    const { data, visibleStart, lastVisibleDate } = await loadStudyWeather(datasetUrl);
     if (taskNumber === 9) {
       if (data.some(row => !row.StationGroup)) {
         throw new Error('Some weather stations do not have a predefined group.');
@@ -242,7 +226,7 @@
       .map(date => [date, d3.utcFormat('%b %y')(date)]);
     description.textContent = '';
 
-    renderWeather = (restoredState = null) => {
+    renderWeather = (restoredState = null, initialFilters) => {
       const stationGroupColorScale = () => d3.scaleOrdinal()
         .domain(['Coastal Stations', 'Interior Stations'])
         .range(['#1877b9', '#c77919']);
@@ -269,8 +253,8 @@
         margin: { left: 50, top: 50, bottom: 90, right: 20 },
         showGrid: true, showGroupMedian: false, hasDetails: false,
         autoUpdate: true,
+        filters: restoredState ? taskWidgetFilters(restoredState) : initialFilters,
         ...(restoredState ? {
-          filters: taskWidgetFilters(restoredState),
           xDomain: restoredState.selection.extent.x.map(value => new Date(value)),
           yDomain: restoredState.selection.extent.y
         } : {}),
@@ -374,7 +358,21 @@
     workspace.hidden = false;
     startedAt = performance.now();
     try {
-      renderWeather(taskPart === 2 ? continuation.widgetState : null);
+      if (taskPart === 2 && partTwoPattern) {
+        const date = month => new Date(Date.UTC(2023, month - 1, 1));
+        renderWeather(null, [{
+          name: 'Group 1',
+          isActive: true,
+          isEnable: true,
+          brushes: partTwoPattern.map(([startMonth, endMonth, min, max]) => ({
+            selectionDomain: [[date(startMonth), max], [date(endMonth), min]],
+            mode: 'intersect',
+            aggregation: 'and'
+          }))
+        }]);
+      } else {
+        renderWeather(taskPart === 2 ? continuation.widgetState : null);
+      }
       recordInteraction(taskPart === 2 ? 'task_part_started' : 'task_started', { taskNumber, ...(taskPart === 2 ? { part: 2 } : {}) });
       if (taskPart === 2) checkpointPartTwo();
     } catch (error) {

@@ -10,7 +10,7 @@ async function createApp(t, savedAnswer = null, nextTaskNumber = 1) {
     const app = Fastify()
     app.decorate('mysql', {
         async execute(sql, values) {
-            if (sql.includes('FROM study_checks')) return [['attention-1', 'video', 'comprehension-1', 'comprehension-2', 'attention-2'].map(check_key => ({ check_key }))]
+            if (sql.includes('FROM study_checks')) return [['attention-1', 'video', 'comprehension-1', 'comprehension-2', 'video-2', 'attention-2'].map(check_key => ({ check_key }))]
             if (sql.includes('FROM study_consents')) return [[{ decision: 'accepted' }]]
             if (sql.includes('FROM study_participants')) return [[{ participant_token: 'participant' }]]
             if (sql.includes('SELECT completion_seconds')) return [savedAnswer ? [savedAnswer] : []]

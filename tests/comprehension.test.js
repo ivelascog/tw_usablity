@@ -8,7 +8,7 @@ process.env.STUDY_DEBUG_MODE = 'false'
 const { default: routes } = await import('../src/routes.js')
 
 async function createApp(t, debug = false, decodedJson = false) {
-    const checks = new Map(['attention-1', 'video'].map(key => [key, { answer: null, is_correct: true }]))
+    const checks = new Map([['video', { answer: null, is_correct: null }]])
     const app = Fastify()
     app.decorate('mysql', {
         async execute(sql, values) {
@@ -55,7 +55,7 @@ for (const [secondAnswer, expectedCorrect] of [['all-stations', false], ['touche
 
 for (const [key, correct, wrong, next] of [
     ['comprehension-1', 'touches-or-crosses', 'whole-period', '/comprehension-check/check-2.html'],
-    ['comprehension-2', 7, 2, '/tasks/task-1.html']
+    ['comprehension-2', 7, 2, '/attention-test/group-1-question.html']
 ]) {
     test(`${key}: one error survives reload and retry, then a correct second answer unlocks the next step`, async t => {
         const { request, checks } = await createApp(t)
@@ -102,7 +102,7 @@ test('comprehension checks reject provisional results, invalid choices and attem
         { answer: 'unknown', attempt: 1 }, { answer: 'touches-or-crosses' },
         { answer: 'touches-or-crosses', attempt: 3 }
     ]) assert.equal((await request('comprehension-1', payload)).statusCode, 400)
-    assert.equal(checks.size, 2)
+    assert.deepEqual([...checks.keys()], ['video'])
 })
 
 test('comprehension pages serve the supplied wording and real local TimeWidget resources', async t => {
@@ -173,16 +173,21 @@ test('figure data illustrate crossing, staying inside, and missing; group counts
     }
 })
 
-test('the check UI allows a second answer and shows the final failure without redirecting silently', async () => {
+for (const [key, field, rawAnswer, answer] of [
+    ['attention-1', 'group-behavior', 'combine-across-groups', 'combine-across-groups'],
+    ['attention-2', 'selection-mode', 'contains', 'contains'],
+    ['comprehension-2', 'comprehension-answer', '2', 2]
+]) test(`${key}: the check UI allows its allotted attempts and keeps the final failure visible`, async () => {
     const source = await readFile(new URL('../public/study-checks.js', import.meta.url), 'utf8')
     let submit
     const button = { disabled: true }
     const error = { hidden: true, focus() { this.focused = true } }
     const fieldset = { disabled: false }
     const exit = { hidden: true }
+    const failureUrl = 'https://app.prolific.com/submissions/complete?cc=C1GWXOOU'
     let resetCount = 0
     const form = {
-        dataset: { studyCheck: 'comprehension-2' },
+        dataset: { studyCheck: key },
         querySelector: selector => selector === 'button[type="submit"]' ? button
             : selector === '.check-error' ? error : selector === 'fieldset' ? fieldset : exit,
         addEventListener: (_type, listener) => { submit = listener },
@@ -190,34 +195,51 @@ test('the check UI allows a second answer and shows the final failure without re
     }
     const payloads = []
     let requestCount = 0
+    let figureReady
+    const dataset = { ready: key === 'attention-1' ? undefined : 'true' }
     runInNewContext(source, {
-        document: { querySelector: () => form, body: { dataset: { ready: 'true' } } },
-        window: { location: { href: 'https://study.example/comprehension-check/check-2.html', origin: 'https://study.example', search: '', assign: () => assert.fail('Failure must remain visible') } },
+        document: {
+            querySelector: () => form, body: { dataset },
+            addEventListener(type, listener, options) {
+                assert.equal(type, 'study-figure-ready')
+                assert.equal(options.once, true)
+                figureReady = listener
+            }
+        },
+        window: { location: { href: 'https://study.example/check.html', origin: 'https://study.example', search: '', assign: () => assert.fail('Failure must remain visible') } },
         URL,
-        FormData: class { get() { return '2' } has() { return false } },
+        FormData: class { get(name) { return name === field ? rawAnswer : null } has(name) { return name === field } },
         async fetch(_url, options) {
             if (options.body) payloads.push(JSON.parse(options.body))
             const attemptsRemaining = 2 - requestCount++
             return { ok: true, async json() { return {
                 correct: false, failed: attemptsRemaining === 0, attemptsRemaining,
-                nextUrl: attemptsRemaining === 0 ? 'https://app.prolific.com/submissions/complete?cc=C1GWXOOU' : null
+                nextUrl: attemptsRemaining === 0 ? failureUrl : null
             } } }
         }
     })
     await new Promise(resolve => setImmediate(resolve))
+    if (key === 'attention-1') {
+        assert.equal(button.disabled, true)
+        dataset.ready = 'true'
+        figureReady()
+    }
     assert.equal(button.disabled, false)
+    assert.equal(exit.hidden, true)
     await submit({ preventDefault() {} })
     assert.equal(error.hidden, false)
     assert.match(error.textContent, /one attempt remaining/)
     assert.equal(button.disabled, false)
+    assert.equal(exit.hidden, true)
     assert.equal(resetCount, 1)
     await submit({ preventDefault() {} })
     assert.equal(fieldset.disabled, true)
     assert.equal(button.hidden, true)
     assert.equal(exit.hidden, false)
-    assert.match(error.textContent, /Cancel participation/)
+    assert.match(error.textContent, /Return submission/)
     assert.equal(error.className, 'check-error check-failure')
     assert.equal(error.focused, true)
-    assert.match(exit.href, /C1GWXOOU/)
-    assert.deepEqual(payloads, [{ answer: 2, attempt: 1 }, { answer: 2, attempt: 2 }])
+    assert.equal(exit.href, failureUrl)
+    assert.equal(exit.textContent, 'Return to Prolific')
+    assert.deepEqual(payloads, [{ answer, attempt: 1 }, { answer, attempt: 2 }])
 })

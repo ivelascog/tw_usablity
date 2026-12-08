@@ -1,7 +1,7 @@
 import { addTaskInteraction, addTaskInteractions, completeTaskAttempt, createParticipantSession, findParticipantSession, getStudyTaskProgress, getTaskAnswer, saveTaskAnswer, saveFinalQuestionnaire, hasStudyConsent, saveStudyConsent, saveStudyCheck, getDemographics, saveDemographics } from './database.js'
-import { studySteps } from './study-flow.js'
-import { getStudyCompletionSeconds } from './database.js'
-import { getComprehensionAttempts, saveComprehensionAttempt } from './database.js'
+import { canAccessStudyStep, studySteps } from './study-flow.js'
+import { finalQuestionnaireRatingFields, getStudyCompletionSeconds } from './database.js'
+import { finalizeStudyCheck, getStudyCheckAttempts, getStudyCheckOutcome, saveStudyCheckAttempt } from './database.js'
 import { renderTaskPage } from './task-pages.js'
 import { addDebugNavigation } from './debug-navigation.js'
 import { sendIntroductionVideo, sendAdditionalVideo } from './video.js'
@@ -11,15 +11,14 @@ import { createHash, randomUUID } from 'node:crypto'
 const STUDY_DEBUG_MODE = process.env.STUDY_DEBUG_MODE === 'true'
 const TIME_WIDGET_SCRIPT_URL = process.env.TIME_WIDGET_SCRIPT_URL || 'https://cdn.jsdelivr.net/npm/time-widget@latest/dist/TimeWidget.min.js'
 const MAX_TASK_ANSWER = 4294967295
-function comprehensionResult(attempts, step) {
-    const correct = attempts.some(row => Boolean(row.is_correct))
-    const failed = !correct && attempts.length === 2
+function studyCheckResult(attempts, step, outcome = null) {
+    const correct = outcome ?? attempts.some(row => Boolean(row.is_correct))
+    const failed = !correct && (outcome === false || attempts.length === step.maxAttempts)
+    const nextUrl = correct || (failed && STUDY_DEBUG_MODE) ? step.next
+        : failed ? 'https://app.prolific.com/submissions/complete?cc=C1GWXOOU' : null
     return {
-        correct, failed, attemptsRemaining: correct ? 0 : 2 - attempts.length,
-        nextUrl: correct ? step.next : failed
-            ? (STUDY_DEBUG_MODE ? step.next : 'https://app.prolific.com/submissions/complete?cc=C1GWXOOU')
-            : null,
-        debugMode: STUDY_DEBUG_MODE
+        correct, failed, attemptsRemaining: correct || failed ? 0 : step.maxAttempts - attempts.length,
+        nextUrl, debugMode: STUDY_DEBUG_MODE
     }
 }
 async function studyCompletionUrl(mysqlClient, participant) {
@@ -95,10 +94,7 @@ function isValidTaskResponse(response, taskNumber) {
 
 async function routes(fastify) {
     fastify.get('/media/introduction-1080p.mp4', sendIntroductionVideo)
-    fastify.get('/media/additional-video.mp4', async (request, reply) => {
-        if (!STUDY_DEBUG_MODE) return reply.code(404).send({ error: 'Not found' })
-        return sendAdditionalVideo(request, reply)
-    })
+    fastify.get('/media/additional-video.mp4', sendAdditionalVideo)
     fastify.addHook('onRequest', async (request, reply) => {
         const path = new URL(request.url, 'http://localhost').pathname
         const needsSession = path.endsWith('.html') || path === '/' || path === '/participants' ||
@@ -152,44 +148,61 @@ async function routes(fastify) {
     fastify.get('/study-checks/:key', async (request, reply) => {
         const participant = await participantFromSession(fastify, request)
         const key = request.params.key
-        if (!participant || !['comprehension-1', 'comprehension-2'].includes(key)) {
-            return reply.code(400).send({ error: 'Invalid comprehension check' })
+        const step = Object.hasOwn(studySteps, key) ? studySteps[key] : null
+        if (!participant || !step?.maxAttempts) {
+            return reply.code(400).send({ error: 'Invalid study check' })
         }
         reply.header('Cache-Control', 'no-store')
-        return comprehensionResult(await getComprehensionAttempts(fastify.mysql, participant, key), studySteps[key])
+        const isAttentionCheck = key.startsWith('attention-')
+        if (isAttentionCheck) {
+            const progress = await getStudyTaskProgress(fastify.mysql, participant)
+            if (!STUDY_DEBUG_MODE && !canAccessStudyStep(step, progress)) {
+                return reply.code(409).send({ error: 'Complete the preceding study steps first.' })
+            }
+            const outcome = await getStudyCheckOutcome(fastify.mysql, participant, key)
+            if (outcome !== null) return studyCheckResult([], step, outcome)
+        }
+        const attempts = await getStudyCheckAttempts(fastify.mysql, participant, key, step.maxAttempts)
+        if (isAttentionCheck) {
+            // Recover if the last submission saved its attempt but failed to finalize it.
+            await finalizeStudyCheck(fastify.mysql, participant, key, step.maxAttempts, attempts)
+        }
+        return studyCheckResult(attempts, step)
     })
     fastify.post('/study-checks/:key', async (request, reply) => {
         const participant = await participantFromSession(fastify, request)
         const key = request.params.key
         const step = Object.hasOwn(studySteps, key) ? studySteps[key] : null
         const answer = request.body?.answer ?? null
-        const isComprehension = key === 'comprehension-1' || key === 'comprehension-2'
-        const validAnswer = key === 'attention-1' ? [0, 1, 2, 3].includes(answer)
+        // Numeric choices support participants who already opened the previous attention check.
+        const validAnswer = key === 'attention-1' ? [
+            'combine-across-groups', 'compare-selections', 'one-timebox-per-group', 'only-color-stations', 0, 1, 2, 3
+        ].includes(answer)
             : key === 'attention-2' ? ['and', 'or', 'intersects', 'contains'].includes(answer)
                 : key === 'comprehension-1' ? ['all-stations', 'whole-period', 'touches-or-crosses', 'never-touches'].includes(answer)
                     : key === 'comprehension-2' ? [2, 7, 23, 30].includes(answer) : answer === null
         if (!participant || !step || !validAnswer) return reply.code(400).send({ error: 'Invalid study check' })
-        if (isComprehension && ![1, 2].includes(request.body?.attempt)) {
+        const attempt = request.body?.attempt
+        if (step.maxAttempts && (!Number.isInteger(attempt) || attempt < 1 || attempt > step.maxAttempts)) {
             return reply.code(400).send({ error: 'Invalid attempt number' })
         }
         const progress = await getStudyTaskProgress(fastify.mysql, participant)
-        if (!STUDY_DEBUG_MODE && (step.prerequisites.some(required => !progress.completedChecks.includes(required)) ||
-            (key === 'attention-2' && !progress.completedTaskNumbers.includes(3)))) {
+        if (!STUDY_DEBUG_MODE && !canAccessStudyStep(step, progress)) {
             return reply.code(409).send({ error: 'Complete the preceding study steps first.' })
         }
-        const isCorrect = step.answer === undefined ? null : answer === step.answer
-        if (isComprehension) {
-            const attempts = await saveComprehensionAttempt(fastify.mysql, participant, {
-                key, answer, isCorrect, attempt: request.body.attempt
+        const isCorrect = step.answer === undefined ? null : answer === step.answer || (key === 'attention-1' && answer === 2)
+        if (step.maxAttempts) {
+            if (key.startsWith('attention-')) {
+                const outcome = await getStudyCheckOutcome(fastify.mysql, participant, key)
+                if (outcome !== null) return studyCheckResult([], step, outcome)
+            }
+            const attempts = await saveStudyCheckAttempt(fastify.mysql, participant, {
+                key, answer, isCorrect, attempt, maxAttempts: step.maxAttempts
             })
-            return comprehensionResult(attempts, step)
+            return studyCheckResult(attempts, step)
         }
         await saveStudyCheck(fastify.mysql, participant, { key, answer, isCorrect })
-        return { nextUrl: isCorrect === false && !STUDY_DEBUG_MODE
-            ? (isComprehension
-                ? 'https://app.prolific.com/submissions/complete?cc=C1GWXOOU'
-                : 'https://app.prolific.com/submissions/complete?cc=CV2E0QRH')
-            : step.next }
+        return { nextUrl: step.next }
     })
     for (const [file, type] of [['study-checks.js', 'application/javascript; charset=utf-8'], ['study-checks.css', 'text/css; charset=utf-8']]) {
         fastify.get(`/${file}`, async (_request, reply) => sendAsset(reply, `../public/${file}`, type))
@@ -279,9 +292,10 @@ async function routes(fastify) {
             if (file.startsWith('attention-test/') && file.endsWith('.html')) {
                 const participant = await participantFromSession(fastify, request)
                 if (!participant) return reply.redirect(consentUrl(request))
-                if (file.includes('intersects') && !STUDY_DEBUG_MODE) {
+                if (!STUDY_DEBUG_MODE) {
+                    const step = file.includes('intersects') ? studySteps['attention-2'] : studySteps['attention-1']
                     const progress = await getStudyTaskProgress(fastify.mysql, participant)
-                    if (!progress.completedTaskNumbers.includes(3) || studySteps['attention-2'].prerequisites.some(key => !progress.completedChecks.includes(key))) {
+                    if (!canAccessStudyStep(step, progress)) {
                         return reply.redirect(`${progress.nextPage}${new URL(request.url, 'http://localhost').search}`)
                     }
                 }
@@ -308,12 +322,10 @@ async function routes(fastify) {
         const participant = await participantFromSession(fastify, request)
         if (!participant) return reply.code(401).send({ error: 'Start the study before completing the questionnaire.' })
         const questionnaire = request.body
-        const ratingFields = ['understood_purpose', 'understood_semantics', 'understood_aggregation',
-            'understood_groups', 'pattern_reuse', 'easy_to_learn', 'without_assistance', 'confident_other_dataset']
         const textFields = ['most_confusing', 'most_useful', 'improvements']
-        if (!questionnaire || !ratingFields.every(field => Number.isInteger(questionnaire[field]) && questionnaire[field] >= 1 && questionnaire[field] <= 5) ||
+        if (!questionnaire || !finalQuestionnaireRatingFields.every(field => Number.isInteger(questionnaire[field]) && questionnaire[field] >= 1 && questionnaire[field] <= 5) ||
             !textFields.every(field => typeof questionnaire[field] === 'string' && questionnaire[field].length <= 5000)) {
-            return reply.code(400).send({ error: 'Please rate all eight statements from 1 to 5 and limit each open answer to 5,000 characters.' })
+            return reply.code(400).send({ error: 'Please rate all nine statements from 1 to 5 and limit each open answer to 5,000 characters.' })
         }
         const progress = await getStudyTaskProgress(fastify.mysql, participant)
         if (!STUDY_DEBUG_MODE && progress.nextPage !== '/final-questionnaire/final-questionnaire.html') {
@@ -331,13 +343,18 @@ async function routes(fastify) {
     fastify.get('/introduction.html', async (request, reply) => {
         const participant = await participantFromSession(fastify, request)
         if (!participant) return reply.redirect(consentUrl(request))
-        const progress = await getStudyTaskProgress(fastify.mysql, participant)
-        if (!STUDY_DEBUG_MODE && !progress.completedChecks.includes('attention-1')) return reply.redirect(`${studySteps['attention-1'].path}${new URL(request.url, 'http://localhost').search}`)
         reply.header('Referrer-Policy', 'strict-origin-when-cross-origin')
         return reply.type('text/html; charset=utf-8').send(await readFile(new URL('../public/introduction.html', import.meta.url)))
     })
-    fastify.get('/additional-video.html', async (_request, reply) => {
-        if (!STUDY_DEBUG_MODE) return reply.code(404).send({ error: 'Not found' })
+    fastify.get('/additional-video.html', async (request, reply) => {
+        const participant = await participantFromSession(fastify, request)
+        if (!participant) return reply.redirect(consentUrl(request))
+        if (!STUDY_DEBUG_MODE) {
+            const progress = await getStudyTaskProgress(fastify.mysql, participant)
+            if (!canAccessStudyStep(studySteps['video-2'], progress)) {
+                return reply.redirect(`${progress.nextPage}${new URL(request.url, 'http://localhost').search}`)
+            }
+        }
         return sendAsset(reply, '../public/additional-video.html', 'text/html; charset=utf-8')
     })
     fastify.get('/cheat-sheet.html', async (_request, reply) =>
@@ -375,6 +392,8 @@ async function routes(fastify) {
         sendAsset(reply, '../public/data/WeatherWithStationGroups.csv', 'text/csv; charset=utf-8'))
     fastify.get('/data/station-groups.json', async (_request, reply) =>
         sendAsset(reply, '../public/data/station-groups.json', 'application/json; charset=utf-8'))
+    fastify.get('/study-weather.js', async (_request, reply) =>
+        sendAsset(reply, '../public/study-weather.js', 'application/javascript; charset=utf-8'))
     fastify.get('/tasks/task-page.js', async (_request, reply) =>
         reply.type('application/javascript; charset=utf-8').send(await readFile(new URL('../public/tasks/task-page.js', import.meta.url))))
     fastify.get('/tasks/task-events.js', async (_request, reply) =>

@@ -35,7 +35,7 @@
         body: JSON.stringify(demographics)
       });
       if (!response.ok) throw new Error();
-      window.location.assign(`/attention-test/group-1-question.html${window.location.search}`);
+      window.location.assign(`/introduction.html${window.location.search}`);
     } catch {
       error.textContent = 'Unable to save your demographic responses. Please try again.';
       error.hidden = false;

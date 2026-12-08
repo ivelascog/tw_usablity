@@ -81,6 +81,7 @@ const questionnaireSchema = `CREATE TABLE IF NOT EXISTS study_final_questionnair
     understood_aggregation TINYINT UNSIGNED NOT NULL,
     understood_groups TINYINT UNSIGNED NOT NULL,
     pattern_reuse TINYINT UNSIGNED NOT NULL,
+    pattern_inversion TINYINT UNSIGNED NULL,
     easy_to_learn TINYINT UNSIGNED NOT NULL,
     without_assistance TINYINT UNSIGNED NOT NULL,
     confident_other_dataset TINYINT UNSIGNED NOT NULL,
@@ -94,7 +95,22 @@ const questionnaireSchema = `CREATE TABLE IF NOT EXISTS study_final_questionnair
 
 export async function createFinalQuestionnaireTable(mysqlClient) {
     await mysqlClient.query(questionnaireSchema)
+    const [columns] = await mysqlClient.query("SHOW COLUMNS FROM study_final_questionnaires WHERE Field = 'pattern_inversion'")
+    if (columns.length === 0) {
+        try {
+            await mysqlClient.query('ALTER TABLE study_final_questionnaires ADD COLUMN pattern_inversion TINYINT UNSIGNED NULL AFTER pattern_reuse')
+        } catch (error) {
+            // Another app instance may have added the column after the schema check.
+            if (error.code !== 'ER_DUP_FIELDNAME') throw error
+        }
+    }
+    await mysqlClient.query('UPDATE study_final_questionnaires SET pattern_inversion = pattern_reuse WHERE pattern_inversion IS NULL')
 }
+
+export const finalQuestionnaireRatingFields = [
+    'understood_purpose', 'understood_semantics', 'understood_aggregation', 'understood_groups',
+    'pattern_reuse', 'pattern_inversion', 'easy_to_learn', 'without_assistance', 'confident_other_dataset'
+]
 
 export async function getStudyCompletionSeconds(mysqlClient, { participantToken }) {
     const [rows] = await mysqlClient.execute(
@@ -109,9 +125,7 @@ export async function getStudyCompletionSeconds(mysqlClient, { participantToken 
 }
 
 export async function saveFinalQuestionnaire(mysqlClient, { participantToken }, questionnaire) {
-    const ratingFields = ['understood_purpose', 'understood_semantics', 'understood_aggregation',
-        'understood_groups', 'pattern_reuse', 'easy_to_learn', 'without_assistance', 'confident_other_dataset']
-    const fields = [...ratingFields, 'most_confusing', 'most_useful', 'improvements']
+    const fields = [...finalQuestionnaireRatingFields, 'most_confusing', 'most_useful', 'improvements']
     await mysqlClient.execute(
         `INSERT INTO study_final_questionnaires (participant_token, ${fields.join(', ')})
          VALUES (${Array.from({ length: fields.length + 1 }, () => '?').join(', ')})
@@ -184,7 +198,7 @@ export const databasePlugin = fastifyPlugin(async function databasePlugin(fastif
         connectionLimit: Number(process.env.MYSQL_CONNECTION_LIMIT ?? 10)
     })
     fastify.addHook('onReady', async () => {
-        if (process.env.RESET_DATABASE_ON_START !== 'false') await resetStudySchema(fastify.mysql)
+        if (process.env.RESET_DATABASE_ON_START === 'true') await resetStudySchema(fastify.mysql)
         for (const statement of schema.split(';').map(sql => sql.trim()).filter(Boolean)) {
             await fastify.mysql.query(statement)
         }
@@ -342,11 +356,20 @@ export async function saveStudyCheck(mysqlClient, { participantToken }, { key, a
     )
 }
 
-export async function getComprehensionAttempts(mysqlClient, { participantToken }, key) {
+export async function getStudyCheckOutcome(mysqlClient, { participantToken }, key) {
+    const [rows] = await mysqlClient.execute(
+        'SELECT is_correct FROM study_checks WHERE participant_token = ? AND check_key IN (?)',
+        [participantToken, key]
+    )
+    return rows.length ? Boolean(rows[0].is_correct) : null
+}
+
+export async function getStudyCheckAttempts(mysqlClient, { participantToken }, key, maxAttempts) {
+    const keys = Array.from({ length: maxAttempts }, (_, i) => `${key}-attempt-${i + 1}`)
     const [rows] = await mysqlClient.execute(
         `SELECT check_key, answer, is_correct FROM study_checks
-         WHERE participant_token = ? AND check_key IN (?, ?) ORDER BY check_key`,
-        [participantToken, `${key}-attempt-1`, `${key}-attempt-2`]
+         WHERE participant_token = ? AND check_key IN (${keys.map(() => '?').join(', ')}) ORDER BY check_key`,
+        [participantToken, ...keys]
     )
     return rows.map(row => {
         let answer = row.answer
@@ -363,21 +386,22 @@ export async function getComprehensionAttempts(mysqlClient, { participantToken }
     })
 }
 
-export async function saveComprehensionAttempt(mysqlClient, participant, { key, answer, isCorrect, attempt }) {
-    let attempts = await getComprehensionAttempts(mysqlClient, participant, key)
+export async function saveStudyCheckAttempt(mysqlClient, participant, { key, answer, isCorrect, attempt, maxAttempts }) {
+    let attempts = await getStudyCheckAttempts(mysqlClient, participant, key, maxAttempts)
     // The numbered unique key makes retries and concurrent submissions idempotent.
-    if (!attempts.some(row => Boolean(row.is_correct)) && attempts.length < 2 && attempt === attempts.length + 1) {
+    if (!attempts.some(row => Boolean(row.is_correct)) && attempts.length < maxAttempts && attempt === attempts.length + 1) {
         await saveStudyCheck(mysqlClient, participant, { key: `${key}-attempt-${attempt}`, answer, isCorrect })
-        attempts = await getComprehensionAttempts(mysqlClient, participant, key)
+        attempts = await getStudyCheckAttempts(mysqlClient, participant, key, maxAttempts)
     }
-    if (attempts.some(row => Boolean(row.is_correct)) || attempts.length === 2) {
-        const last = attempts.find(row => Boolean(row.is_correct)) ?? attempts.at(-1)
-        await saveStudyCheck(mysqlClient, participant, {
-            key, answer: last.answer,
-            isCorrect: Boolean(last.is_correct)
-        })
-    }
+    await finalizeStudyCheck(mysqlClient, participant, key, maxAttempts, attempts)
     return attempts
+}
+
+export async function finalizeStudyCheck(mysqlClient, participant, key, maxAttempts, attempts) {
+    const correctAttempt = attempts.find(row => Boolean(row.is_correct))
+    if (!correctAttempt && attempts.length < maxAttempts) return
+    const last = correctAttempt ?? attempts.at(-1)
+    await saveStudyCheck(mysqlClient, participant, { key, answer: last.answer, isCorrect: Boolean(correctAttempt) })
 }
 
 export async function getStudyTaskProgress(mysqlClient, { participantToken }) {
@@ -395,7 +419,7 @@ export async function getStudyTaskProgress(mysqlClient, { participantToken }) {
     )
     const [checks] = await mysqlClient.execute('SELECT check_key, is_correct FROM study_checks WHERE participant_token = ?', [participantToken])
     const completedChecks = checks.filter(row => !row.check_key.includes('-attempt-') &&
-        !(row.check_key.startsWith('comprehension-') && (row.is_correct === false || row.is_correct === 0)))
+        row.is_correct !== false && row.is_correct !== 0)
         .map(row => row.check_key)
     const progress = { completedTaskNumbers, nextTaskNumber, completedChecks, questionnaireCompleted: questionnaires.length > 0 }
     return { ...progress, nextPage: nextStudyPage(progress) }

@@ -3,17 +3,50 @@ import { test } from 'node:test'
 import Fastify from 'fastify'
 import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
-import { createParticipantSession, getStudyCompletionSeconds } from '../src/database.js'
+import { createFinalQuestionnaireTable, createParticipantSession, getStudyCompletionSeconds } from '../src/database.js'
 
 process.env.STUDY_DEBUG_MODE = 'false'
 const { default: routes } = await import('../src/routes.js')
 
 const questionnaire = {
     understood_purpose: 3, understood_semantics: 3, understood_aggregation: 3,
-    understood_groups: 3, pattern_reuse: 3, easy_to_learn: 3,
+    understood_groups: 3, pattern_reuse: 2, pattern_inversion: 5, easy_to_learn: 3,
     without_assistance: 3, confident_other_dataset: 3,
     most_confusing: '', most_useful: '', improvements: ''
 }
+
+test('questionnaire migration copies legacy pattern scores and preserves separate scores on restart', async () => {
+    let hasInversion = false
+    let alterCount = 0
+    const legacy = { pattern_reuse: 2, most_useful: 'TimeBoxes', submitted_at: '2026-11-17 12:00:00' }
+    const rows = [{ ...legacy }]
+    const mysql = {
+        async query(sql) {
+            if (sql.startsWith('CREATE TABLE IF NOT EXISTS')) {
+                assert.match(sql, /pattern_inversion TINYINT UNSIGNED NULL/)
+                return
+            }
+            if (sql.startsWith('SHOW COLUMNS')) return [hasInversion ? [{ Field: 'pattern_inversion' }] : []]
+            if (sql.startsWith('ALTER TABLE')) {
+                alterCount++
+                hasInversion = true
+                for (const row of rows) row.pattern_inversion = null
+                return
+            }
+            assert.equal(sql, 'UPDATE study_final_questionnaires SET pattern_inversion = pattern_reuse WHERE pattern_inversion IS NULL')
+            for (const row of rows) {
+                if (row.pattern_inversion === null) row.pattern_inversion = row.pattern_reuse
+            }
+        }
+    }
+    await createFinalQuestionnaireTable(mysql)
+    assert.deepEqual(rows[0], { ...legacy, pattern_inversion: 2 })
+    const newResponse = { pattern_reuse: 2, pattern_inversion: 5 }
+    rows.push({ ...newResponse })
+    await createFinalQuestionnaireTable(mysql)
+    assert.equal(alterCount, 1)
+    assert.deepEqual(rows, [{ ...legacy, pattern_inversion: 2 }, newResponse])
+})
 
 test('resuming a participant session preserves the original study start', async () => {
     const session = { participant_token: 'original-participant' }
@@ -70,8 +103,11 @@ for (const [seconds, code] of [[1199, 'CS6GOTW0'], [1200, 'CIIULKB9'], [1201, 'C
                 if (sql.includes('FROM study_final_questionnaires')) return [submitted ? [{ participant_token: 'participant' }] : []]
                 if (sql.includes('FROM study_checks')) return [['attention-1', 'video', 'comprehension-1', 'comprehension-2', 'attention-2'].map(check_key => ({ check_key }))]
                 if (sql.startsWith('INSERT INTO study_final_questionnaires')) {
-                    // Retrying must preserve the original completion timestamp.
-                    assert.doesNotMatch(sql.split('ON DUPLICATE KEY UPDATE')[1], /submitted_at/)
+                    const fields = sql.match(/study_final_questionnaires \(([^)]+)\)/)[1].split(', ')
+                    assert.deepEqual(Object.fromEntries(fields.map((field, index) => [field, values[index]])), {
+                        participant_token: 'participant', ...questionnaire
+                    })
+                    assert.equal(sql.split('ON DUPLICATE KEY UPDATE')[1].trim(), 'participant_token = VALUES(participant_token)')
                     submitted = true
                     return [{ affectedRows: 1 }]
                 }
@@ -85,6 +121,10 @@ for (const [seconds, code] of [[1199, 'CS6GOTW0'], [1200, 'CIIULKB9'], [1201, 'C
         assert.equal((await submit()).statusCode, 409)
         assert.equal(submitted, false)
         allTasksCompleted = true
+        const { pattern_inversion, ...legacyQuestionnaire } = questionnaire
+        const invalid = await app.inject({ method: 'POST', url: '/final-questionnaire', headers, payload: legacyQuestionnaire })
+        assert.equal(invalid.statusCode, 400)
+        assert.equal(submitted, false)
         const completionUrl = `https://app.prolific.com/submissions/complete?cc=${code}`
         for (let attempt = 0; attempt < 2; attempt++) {
             const response = await submit()

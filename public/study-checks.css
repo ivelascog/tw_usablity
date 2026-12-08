@@ -1,3 +1,7 @@
 .check-error {
   color: #a62121;
 }
+
+[data-study-check] .study-action[hidden] {
+  display: none;
+}

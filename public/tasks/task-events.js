@@ -299,14 +299,14 @@
         finished = true;
         setDescription(isLastTask
           ? 'Task completed. Moving to the final questionnaire…'
-          : taskNumber === 3
-            ? 'Task completed. Moving to attention check 2…'
+          : taskNumber === 5
+            ? 'Task completed. Moving to the additional video…'
             : 'Task completed. Your final result and completion time have been saved. Moving to the next task…');
         finishButton.textContent = 'Task saved';
         const nextUrl = isLastTask
           ? `/final-questionnaire/final-questionnaire.html${window.location.search}`
-          : taskNumber === 3
-            ? `/attention-test/intersects-question.html${window.location.search}`
+          : taskNumber === 5
+            ? `/additional-video.html${window.location.search}`
             : `/tasks/task-${taskNumber + 1}.html${window.location.search}`;
         setTimeout(() => window.location.replace(nextUrl), 800);
       } catch (error) {

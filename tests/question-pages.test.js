@@ -10,9 +10,9 @@ test('attention test pages serve their local styles, real TimeWidget, and images
         async execute(sql) {
             if (sql.includes('FROM study_consents')) return [[{ decision: 'accepted' }]]
             if (sql.includes('FROM study_participants')) return [[{ participant_token: 'participant' }]]
-            if (sql.includes('SELECT task_number')) return [[{ task_number: 1 }, { task_number: 2 }, { task_number: 3 }]]
+            if (sql.includes('SELECT task_number')) return [[1, 2, 3, 4, 5].map(task_number => ({ task_number }))]
             if (sql.includes('FROM study_final_questionnaires')) return [[]]
-            if (sql.includes('FROM study_checks')) return [['attention-1', 'video', 'comprehension-1', 'comprehension-2'].map(check_key => ({ check_key }))]
+            if (sql.includes('FROM study_checks')) return [['attention-1', 'video', 'comprehension-1', 'comprehension-2', 'video-2'].map(check_key => ({ check_key }))]
             throw new Error(`Unexpected query: ${sql}`)
         }
     })
@@ -46,7 +46,7 @@ test('task pages and final questionnaire serve their resources from their folder
             if (sql.includes('FROM study_participants')) return [[{ participant_token: 'participant' }]]
             if (sql.includes('SELECT task_number')) return [Array.from({ length: completedTasks }, (_, index) => ({ task_number: index + 1 }))]
             if (sql.includes('FROM study_final_questionnaires')) return [[]]
-            if (sql.includes('FROM study_checks')) return [['attention-1', 'video', 'comprehension-1', 'comprehension-2', 'attention-2'].map(check_key => ({ check_key }))]
+            if (sql.includes('FROM study_checks')) return [['attention-1', 'video', 'comprehension-1', 'comprehension-2', 'video-2', 'attention-2'].map(check_key => ({ check_key }))]
             throw new Error(`Unexpected query: ${sql}`)
         }
     })
@@ -74,11 +74,10 @@ test('task pages and final questionnaire serve their resources from their folder
                 const prompt = response.body.match(/<div id="task-prompt">([\s\S]*?)<\/div>/)[1]
                 if (number === 7) {
                     assert.equal(prompt.includes('2024'), part === 2)
-                    assert.equal(prompt.includes('Create a climate pattern'), part === 1)
-                } else {
-                    assert.equal(prompt.includes('Part A.'), part === 1)
-                    assert.equal(prompt.includes('Part B.'), part === 2)
+                    assert.equal(prompt.includes('Create a single selection of weather stations'), part === 1)
                 }
+                assert.equal(prompt.includes('<strong>Part A.</strong>'), part === 1)
+                assert.equal(prompt.includes('<strong>Part B.</strong>'), part === 2)
             }
             assert.equal([...response.body.matchAll(/name="difficulty"/g)].length, 5)
             assert.equal([...response.body.matchAll(/name="confidence"/g)].length, 5)
@@ -89,7 +88,7 @@ test('task pages and final questionnaire serve their resources from their folder
             assert.doesNotMatch(response.body, /\{\{task-|<template id="task-answers">/)
             assert.equal([...response.body.matchAll(/id="task-title"/g)].length, 1)
             assert.match(response.body, new RegExp(`data-task-number="${number}"`))
-            const displayNumber = number <= 3 ? number + 3 : number + 4
+            const displayNumber = number <= 5 ? number + 3 : number + 4
             assert.ok(response.body.includes(`<title>Task ${displayNumber} · TimeWidget</title>`))
             assert.ok(response.body.includes(`<h1 id="task-title">Task ${displayNumber}</h1>`))
         }
